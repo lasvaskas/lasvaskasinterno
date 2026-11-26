@@ -309,6 +309,7 @@ td.edit-cell{width:26px}
 .live-total{font-family:'Montserrat',sans-serif;font-size:16px;font-weight:700;margin:4px 0 14px;color:#a8823f}
 .metodo-chip{display:block;padding:1px 6px;border-radius:8px;font-size:9.5px;font-weight:600;white-space:nowrap;margin:1px auto;width:fit-content}
 .metodo-efvo{background:#e3f3e9;color:#3f7a56}
+.metodo-caro{background:#efe6f5;color:#7a5a8f}
 .pv-chip{display:block;padding:1px 8px;border-radius:8px;font-size:10px;font-weight:600;white-space:nowrap;margin:1px auto;width:fit-content}
 .pvc-belgrano{background:#e3f3e9;color:#3f7a56}
 .pvc-saldacc{background:#fbf0c9;color:#8a6a1f}
@@ -1066,6 +1067,7 @@ const BIZ = {
 const METODOS = {
   EFVO_ARS:{label:"Efectivo $", paren:"efectivo", moneda:"ARS"},
   EFVO_USD:{label:"Efectivo usd", paren:"efectivo", moneda:"USD"},
+  CARO:{label:"Pago a Caro", paren:"pago a caro", moneda:"ARS", soloCC:true}, // solo aparece cuando la venta es de punto de venta CC
   TRBF:{label:"Transferencia BF", paren:"transferencia bf", moneda:"ARS"},
   TRBF_USD:{label:"Transferencia BF usd", paren:"transferencia bf usd", moneda:"USD"},
   TRVF:{label:"Transferencia VF", paren:"transferencia vf", moneda:"ARS"},
@@ -1681,6 +1683,7 @@ function openDocModal(tipo, existing){
   recalcDeudaLive();
   document.getElementById('doc-delete-row').classList.toggle('hidden', !existing || currentUserRole!=='admin'); // eliminar ventas y presupuestos: solo el administrador
   document.getElementById('doc-hist-row').classList.toggle('hidden', !existing || currentUserRole!=='admin'); // historial de cambios: solo el administrador
+  refrescarMetodosVenta(); // "Pago a Caro" solo si la venta es CC
   openModal('modal-doc');
   document.querySelectorAll('#productos-container textarea').forEach(autoGrow);
 }
@@ -1701,7 +1704,9 @@ function addPVDivider(preset){
   const opts = ['Belgrano','CC','Préstamo','Venta por señar'].map(v=>`<option value="${v}" ${preset===v?'selected':''}>${v}</option>`).join('');
   row.innerHTML = `<label>Punto de venta:</label><select class="pv-select">${opts}</select><div class="rm-row">✕</div>`;
   cont.appendChild(row);
-  row.querySelector('.rm-row').addEventListener('click', ()=> row.remove());
+  row.querySelector('.pv-select').addEventListener('change', refrescarMetodosVenta);
+  row.querySelector('.rm-row').addEventListener('click', ()=>{ row.remove(); refrescarMetodosVenta(); });
+  refrescarMetodosVenta();
 }
 // El detalle es una sola línea y solo crece (a 2 o más líneas) si el texto no entra; Enter no agrega saltos de línea.
 function autoGrow(el){ el.style.height='auto'; el.style.height = Math.max(36, el.scrollHeight)+'px'; }
@@ -1795,13 +1800,30 @@ function recalcLiveTotal(){
   if(totalUSD) parts.push(fmtUSD(totalUSD));
   el.textContent = parts.length? 'Total: '+parts.join(' + ') : 'Total: $0';
 }
+// ¿La venta que se está cargando tiene algo en punto de venta CC? (el general o el de algún separador)
+function ventaFormTieneCC(){
+  if(editingDocTipo!=='venta') return false;
+  if(document.getElementById('doc-puntoventa').value==='CC') return true;
+  return [...document.querySelectorAll('#productos-container .pv-select')].some(s=>s.value==='CC');
+}
+// Opciones de método de pago del formulario de venta: "Pago a Caro" solo si la venta es CC
+// (o si ese pago ya lo tenía, para no perder lo guardado).
+function metodoOptionsVenta(sel){
+  const conCC = ventaFormTieneCC();
+  return `<option value="" ${!sel?'selected':''} disabled hidden>Método de pago</option>` +
+    Object.keys(METODOS).filter(k=>!METODOS[k].soloCC || conCC || sel===k)
+      .map(k=>`<option value="${k}" ${sel===k?'selected':''}>${METODOS[k].label}</option>`).join('');
+}
+document.getElementById('doc-puntoventa').addEventListener('change', ()=>refrescarMetodosVenta());
+function refrescarMetodosVenta(){
+  document.querySelectorAll('#pagos-container .pg-metodo').forEach(s=>{ const v = s.value; s.innerHTML = metodoOptionsVenta(v); s.value = v; });
+}
 function addPagoRow(p){
   p = p||{};
   const cont = document.getElementById('pagos-container');
   const row = document.createElement('div');
   row.className='pago-row';
-  const opts = `<option value="" ${!p.metodo?'selected':''} disabled hidden>Método de pago</option>` +
-    Object.keys(METODOS).map(k=>`<option value="${k}" ${p.metodo===k?'selected':''}>${METODOS[k].label}</option>`).join('');
+  const opts = metodoOptionsVenta(p.metodo||'');
   row.innerHTML = `
     <div class="field" style="flex:1.3"><select class="pg-metodo">${opts}</select></div>
     <div class="field" style="flex:1"><input class="pg-monto" placeholder="Monto" inputmode="numeric" value="${fmtMoney(p.monto)}"></div>
@@ -2361,9 +2383,23 @@ function buildPagoLibreMovimiento(lineas, fecha, nota){
     createdAt: Date.now()
   };
 }
-function pagoMetodoOptions(){
+// Registrar pago: "Pago a Caro" solo si la venta elegida en "Saldar deuda del" es CC (o si el pago que se edita ya lo usa)
+function pagoMetodoOptions(conCaro){
   return `<option value="" selected disabled hidden>Método de pago</option>` +
-    Object.keys(METODOS).map(k=>`<option value="${k}">${METODOS[k].label}</option>`).join('');
+    Object.keys(METODOS).filter(k=>!METODOS[k].soloCC || conCaro).map(k=>`<option value="${k}">${METODOS[k].label}</option>`).join('');
+}
+function pagoModalConCaro(){
+  const ed = document.getElementById('pago-editing-id').value;
+  if(ed){ const p = docsCache.find(x=>x.id===ed); if(p && pagoLineas(p).some(l=>l.metodo==='CARO')) return true; }
+  const d = docsCache.find(x=>x.id===document.getElementById('pago-doc-select').value);
+  return !!(d && esCC(d));
+}
+function refrescarMetodosPago(){
+  const conCaro = pagoModalConCaro();
+  [document.getElementById('pago-metodo-select'), ...document.querySelectorAll('#pago-extra-lines .pl-metodo')].forEach(s=>{
+    const v = s.value; s.innerHTML = pagoMetodoOptions(conCaro || v==='CARO');
+    if(v) s.value = v;
+  });
 }
 // Permite cargar varios métodos de pago en una misma carga (ej: parte en efectivo y parte en transferencia).
 function addPagoLine(pre){
@@ -2372,7 +2408,7 @@ function addPagoLine(pre){
   const div = document.createElement('div');
   div.className = 'pago-line';
   div.innerHTML = `<div class="pl-head"><span>Pago ${n}</span><button type="button" class="pl-del" title="Quitar" onclick="removePagoLine(this)">✕</button></div>
-    <div class="field"><label>Método de pago</label><select class="pl-metodo">${pagoMetodoOptions()}</select></div>
+    <div class="field"><label>Método de pago</label><select class="pl-metodo">${pagoMetodoOptions(pagoModalConCaro())}</select></div>
     <div class="field"><label>Monto</label><input class="pl-monto" placeholder="Monto" inputmode="numeric"></div>
     <div class="field"><label>Cotización (solo si pagás en una moneda distinta a la de la deuda)</label><input class="pl-cot" placeholder="ej: 1350" inputmode="numeric"></div>`;
   box.appendChild(div);
@@ -2398,7 +2434,7 @@ function openPagoModal(editPagoId){
   document.getElementById('pago-editing-id').value = editPagoId||'';
   document.getElementById('pago-modal-title').textContent = isEdit? 'Editar pago' : 'Registrar pago';
   document.getElementById('pago-delete-row').classList.toggle('hidden', !isEdit);
-  document.getElementById('pago-metodo-select').innerHTML = pagoMetodoOptions();
+  document.getElementById('pago-metodo-select').innerHTML = pagoMetodoOptions(pagoModalConCaro());
   document.getElementById('pago-extra-lines').innerHTML = '';
   document.getElementById('pago-nota-input').value = '';
   document.getElementById('pago-add-row').classList.remove('hidden');
@@ -2432,8 +2468,9 @@ function openPagoModal(editPagoId){
   document.getElementById('pago-doc-select').innerHTML = candidatos.map(d=>
     `<option value="${d.id}">Saldar deuda del ${fmtDate(d.fecha)} — Debe ${fmtDebtObj({ars:d.aPagarARS||0, usd:d.aPagarUSD||0})}</option>`
   ).join('') + `<option value="${PAGO_LIBRE}">Saldo / pago a cuenta (sin venta asociada)</option>`;
-  document.getElementById('pago-doc-select').onchange = syncPagoFecha;
+  document.getElementById('pago-doc-select').onchange = ()=>{ syncPagoFecha(); refrescarMetodosPago(); };
   document.getElementById('pago-doc-select').value = candidatos.length? candidatos[0].id : PAGO_LIBRE;
+  refrescarMetodosPago();
   document.getElementById('pago-fecha-input').value = todayISO();
   syncPagoFecha();
   document.getElementById('pago-monto-input').value = '';
@@ -3332,7 +3369,7 @@ function pvChipsHTML(pv){
     .map(x=>`<span class="pv-chip ${PV_CLASES[x]||''}">${esc(PV_CORTO[x]||x)}</span>`).join('');
 }
 function ventaMetodoCellHTML(d){
-  const classes = {EFVO_ARS:'metodo-efvo',EFVO_USD:'metodo-efvo',TRBF:'metodo-transf',TRBF_USD:'metodo-transf',TRVF:'metodo-naranja',TARJ:'metodo-naranja'};
+  const classes = {EFVO_ARS:'metodo-efvo',EFVO_USD:'metodo-efvo',CARO:'metodo-caro',TRBF:'metodo-transf',TRBF_USD:'metodo-transf',TRVF:'metodo-naranja',TARJ:'metodo-naranja'};
   const sums = {};
   (d.pagos||[]).filter(p=>!p.pagoDocId).forEach(p=>{ sums[p.metodo] = (sums[p.metodo]||0) + p.monto; });
   let html = Object.keys(sums).map(m=>{
