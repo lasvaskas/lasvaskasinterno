@@ -309,6 +309,14 @@ td.edit-cell{width:26px}
 .live-total{font-family:'Montserrat',sans-serif;font-size:16px;font-weight:700;margin:4px 0 14px;color:#a8823f}
 .metodo-chip{display:block;padding:1px 6px;border-radius:8px;font-size:9.5px;font-weight:600;white-space:nowrap;margin:1px auto;width:fit-content}
 .metodo-efvo{background:#e3f3e9;color:#3f7a56}
+/* Registrar pago: métodos como palabras juntas en una línea; la elegida, subrayada */
+.mp-row{display:flex;flex-wrap:nowrap;gap:14px;align-items:baseline;padding:6px 2px 2px;overflow-x:auto;scrollbar-width:none}
+.mp-row::-webkit-scrollbar{display:none}
+.mp-btn{background:none;border:none;padding:4px 0 3px;font-family:inherit;font-weight:600;font-size:13px;letter-spacing:.3px;color:#9a907e;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;border-radius:0;flex:0 0 auto}
+.mp-btn:hover{color:#6b6252}
+.mp-btn.sel{color:#3a352c;border-bottom-color:#c9a96a}
+.mp-sel-oculto{position:absolute !important;opacity:0 !important;width:1px !important;height:1px !important;padding:0 !important;border:0 !important;pointer-events:none}
+@media (max-width:520px){.mp-row{gap:10px}.mp-btn{font-size:12px;letter-spacing:0}}
 .metodo-cari{background:#efe6f5;color:#7a5a8f}
 .pv-chip{display:block;padding:1px 8px;border-radius:8px;font-size:10px;font-weight:600;white-space:nowrap;margin:1px auto;width:fit-content}
 .pvc-belgrano{background:#e3f3e9;color:#3f7a56}
@@ -2356,15 +2364,34 @@ function syncPagoFecha(){
   pagoSugerirMonto();
 }
 // El monto sugerido (lo que debe esa venta) se muestra en gris claro dentro del casillero; no se carga solo
+// El Monto viene cargado con lo que debe la venta elegida (se puede cambiar). Si la persona ya lo escribió/cambió, no se pisa.
 function pagoSugerirMonto(){
   const inp = document.getElementById('pago-monto-input');
+  inp.placeholder = 'Monto';
+  if(document.getElementById('pago-editing-id').value || (inp.dataset.tocado==='1' && inp.value!=='')) return;
   const d = docsCache.find(x=>x.id===document.getElementById('pago-doc-select').value);
-  let txt = 'Monto';
-  if(d && !document.getElementById('pago-editing-id').value){
-    if((d.aPagarARS||0)>0) txt = fmtMoney(d.aPagarARS);
-    else if((d.aPagarUSD||0)>0) txt = fmtMoney(d.aPagarUSD);
+  let val = 0;
+  if(d){ if((d.aPagarARS||0)>0) val = d.aPagarARS; else if((d.aPagarUSD||0)>0) val = d.aPagarUSD; }
+  inp.value = val? fmtMoney(val) : '';
+}
+document.getElementById('pago-monto-input').addEventListener('input', e=>{ e.target.dataset.tocado = '1'; });
+// Métodos de pago como palabras en una línea (la elegida subrayada). El <select> sigue existiendo (oculto) y es el que guarda el valor.
+const METODO_CORTO = {EFVO_ARS:'EFVO $', EFVO_USD:'EFVO USD', CARI:'CARI', CARO:'CARI', TRBF:'TRBF', TRBF_USD:'TRBF USD', TRVF:'TRVF', TARJ:'TARJ'};
+function pintarMetodoBotones(sel){
+  if(!sel) return;
+  let row = sel.nextElementSibling;
+  if(!row || !row.classList.contains('mp-row')){
+    row = document.createElement('div'); row.className = 'mp-row';
+    sel.after(row); sel.classList.add('mp-sel-oculto'); sel.tabIndex = -1;
   }
-  inp.placeholder = txt;
+  if(!sel.dataset.mpListo){ sel.dataset.mpListo = '1'; sel.addEventListener('change', ()=>pintarMetodoBotones(sel)); }
+  row.innerHTML = [...sel.options].filter(o=>o.value).map(o=>
+    `<button type="button" class="mp-btn${o.value===sel.value?' sel':''}" data-m="${esc(o.value)}" title="${esc(o.textContent)}">${esc(METODO_CORTO[o.value]||o.textContent)}</button>`).join('');
+  row.querySelectorAll('.mp-btn').forEach(b=> b.onclick = ()=>{ sel.value = b.dataset.m; sel.dispatchEvent(new Event('change', {bubbles:true})); });
+}
+function pintarMetodosPago(){
+  pintarMetodoBotones(document.getElementById('pago-metodo-select'));
+  document.querySelectorAll('#pago-extra-lines .pl-metodo').forEach(pintarMetodoBotones);
 }
 // Un pago puede tener varias líneas (ej: parte en efectivo y parte en transferencia). Los pagos viejos tienen una sola (metodo/monto).
 function pagoLineas(p){
@@ -2402,6 +2429,7 @@ function refrescarMetodosPago(){
     if(v && ![...s.options].some(o=>o.value===v)) s.insertAdjacentHTML('beforeend', `<option value="${v}">${(METODOS[v]||{label:v}).label}</option>`);
     if(v) s.value = v;
   });
+  pintarMetodosPago();
 }
 // Permite cargar varios métodos de pago en una misma carga (ej: parte en efectivo y parte en transferencia).
 function addPagoLine(pre){
@@ -2417,7 +2445,8 @@ function addPagoLine(pre){
   attachMoneyInput(div.querySelector('.pl-monto'));
   attachMoneyInput(div.querySelector('.pl-cot'));
   if(pre){ div.querySelector('.pl-metodo').value = pre.metodo; div.querySelector('.pl-monto').value = fmtMoney(pre.monto); div.querySelector('.pl-cot').value = fmtMoney(pre.cotizacion||0); }
-  else div.querySelector('.pl-metodo').focus();
+  pintarMetodoBotones(div.querySelector('.pl-metodo'));
+  if(!pre) div.querySelector('.pl-monto').focus();
 }
 function removePagoLine(btn){
   const line = btn.closest('.pago-line'); if(line) line.remove();
@@ -2442,6 +2471,7 @@ function openPagoModal(editPagoId){
   document.getElementById('pago-add-row').classList.remove('hidden');
   document.getElementById('pago-cot-det').open = false; document.getElementById('pago-nota-det').open = false;
   document.getElementById('pago-monto-input').placeholder = 'Monto';
+  document.getElementById('pago-monto-input').value = ''; document.getElementById('pago-monto-input').dataset.tocado = '';
 
   if(isEdit){
     const p = docsCache.find(x=>x.id===editPagoId);
@@ -2457,6 +2487,7 @@ function openPagoModal(editPagoId){
     document.getElementById('pago-nota-input').value = p.nota||'';
     document.getElementById('pago-cot-det').open = !!(ls[0].cotizacion>0);
     document.getElementById('pago-nota-det').open = !!p.nota;
+    pintarMetodosPago();
     openModal('modal-pago');
     return;
   }
@@ -2474,9 +2505,8 @@ function openPagoModal(editPagoId){
   document.getElementById('pago-doc-select').value = candidatos.length? candidatos[0].id : PAGO_LIBRE;
   refrescarMetodosPago();
   document.getElementById('pago-fecha-input').value = todayISO();
-  syncPagoFecha();
-  document.getElementById('pago-monto-input').value = '';
   document.getElementById('pago-cotizacion-input').value = '';
+  syncPagoFecha(); // carga en Monto lo que debe la venta elegida
   openModal('modal-pago');
 }
 function computePagoEffect(d, metodo, monto, cotizacion){
