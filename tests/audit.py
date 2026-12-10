@@ -786,7 +786,7 @@ with sync_playwright() as p:
         abiertas=lambda: ev("[...document.querySelectorAll('#eg-lineas .eg-line')].map(r=>r.classList.contains('abierta'))")
         actRow=lambda: ev("[...document.querySelectorAll('#eg-lineas .eg-line')].indexOf(document.activeElement.closest('.eg-line'))")
         ok('Telas/Arreglos: al abrir hay una línea abierta para cargar', abiertas()==[True])
-        ok('Línea abierta: el Detalle es angosto (no ocupa todo el ancho)', ev("document.querySelector('#eg-lineas .eg-detalle').getBoundingClientRect().width")<=270)
+        ok('Línea abierta (pc): el subtotal queda pegado al valor (sin hueco)', ev("(()=>{const v=document.querySelector('#eg-lineas .eg-line.abierta .eg-v').getBoundingClientRect(), s=document.querySelector('#eg-lineas .eg-line.abierta .eg-sub').getBoundingClientRect(); return s.left - v.right})()")<=20)
         tops=ev("[...document.querySelectorAll('#eg-lineas .eg-line.abierta .field:not(.hidden), #eg-lineas .eg-line.abierta .eg-sub')].map(e=>Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height/2))")
         ok('PC Compra telas: la línea abierta queda en un solo renglón', len(tops)==7 and max(tops)-min(tops)<=8)
         ok('Compra telas: no muestra Nuevo/Arreglo', ev("document.querySelector('#eg-lineas .eg-tp').offsetParent===null"))
