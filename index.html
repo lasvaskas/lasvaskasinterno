@@ -852,6 +852,12 @@ body.role-admin .doctype-btns button.pago{display:block}
       <button type="button" id="add-arreglo-btn" class="add-pill pill-arr hidden" onclick="addArregloRow()"><i class="fa-solid fa-plus"></i> Arreglos/otros</button>
     </div>
     <div id="doc-live-total" class="live-total hidden"></div>
+    <div id="presu-total-section" class="field hidden" style="margin-top:10px"><label>En el presupuesto</label>
+      <div class="mp-row" id="presu-total-row">
+        <button type="button" class="mp-btn" data-sin="0" onclick="setPresuSinTotal(false)">Con total</button>
+        <button type="button" class="mp-btn" data-sin="1" onclick="setPresuSinTotal(true)">Sin total</button>
+      </div>
+    </div>
     <details class="nota-det" id="det-nota-remito"><summary>Nota visible en remito</summary><textarea id="doc-nota-remito" rows="2"></textarea></details>
     <details class="nota-det" id="det-notas"><summary>Nota interna</summary><textarea id="doc-notas" rows="2"></textarea></details>
     <div class="field" style="margin-top:12px"><label class="foto-add" id="doc-med-btn" onclick="medidasAbrir()"><i class="fa-solid fa-ruler"></i> Medidas</label>
@@ -1663,6 +1669,8 @@ function openDocModal(tipo, existing){
   hd.className = 'prod-head' + (tipo==='presupuesto'? ' presu' : '');
   hd.innerHTML = tipo==='presupuesto'? '<span>Prenda</span><span>$</span><span>Efectivo</span><span>Tarjeta</span><span></span>' : '<span>Prenda</span><span>$</span><span>Cant.</span><span>Precio</span><span>Total</span><span></span>';
   document.getElementById('doc-live-total').classList.toggle('hidden', tipo!=='venta');
+  document.getElementById('presu-total-section').classList.toggle('hidden', tipo!=='presupuesto');
+  setPresuSinTotal(!!(existing && existing.sinTotal)); // por defecto: con total
   document.getElementById('doc-fechapago').value = existing? (existing.fechaPago||'') : '';
 
   document.getElementById('productos-container').innerHTML='';
@@ -1998,6 +2006,7 @@ function saveDoc(){
   if(tipo==='presupuesto'){
     data.totalEfvoARS = totalEfvoARS; data.totalTarjARS = totalTarjARS;
     data.totalEfvoUSD = totalEfvoUSD; data.totalTarjUSD = totalTarjUSD;
+    data.sinTotal = presuSinTotal();
   } else {
     data.puntoVenta = pvsUsadas.length? pvsUsadas.join(' + ') : document.getElementById('doc-puntoventa').value;
     let pagos=[], pagadoARS=0, pagadoUSD=0, pagoError=false;
@@ -2097,6 +2106,14 @@ let editingExistingCodigo = null;
 let editingExistingDoc = null; // el documento tal como estaba al abrir el formulario de edición
 let editingExistingCreatedAt = null; // conserva el orden de carga al editar (también cuando se edita desde la planilla)
 let editingExistingSaldarPagos = []; // pagos que saldan deuda (con pagoDocId) de la venta que se está editando; no se tocan acá
+// Presupuesto "Con total" / "Sin total": sin total, el presupuesto que recibe la clienta muestra solo el precio de cada prenda
+// (para cuando son opciones y no se va a llevar todo junto).
+function setPresuSinTotal(sin){
+  const row = document.getElementById('presu-total-row');
+  row.dataset.sin = sin? '1' : '0';
+  row.querySelectorAll('.mp-btn').forEach(b=> b.classList.toggle('sel', b.dataset.sin===row.dataset.sin));
+}
+function presuSinTotal(){ return document.getElementById('presu-total-row').dataset.sin==='1'; }
 function existingDocHasCodigo(id){ return !!id && editingExistingCodigo!=null; }
 /* =================== HISTORIAL DE CAMBIOS (lo ve solo el administrador) =================== */
 // Cada edición de una venta o presupuesto (formulario, factura en la planilla, costos) deja un registro en "historial":
@@ -2146,6 +2163,7 @@ function diffDocHistorial(a, b, tipo){
     add('Pagos', pagosTextoHist(a.pagos), pagosTextoHist(b.pagos));
     add('Fecha para saldar deuda', fmtDateCortoAnio(a.fechaPago), fmtDateCortoAnio(b.fechaPago));
   }
+  if(tipo==='presupuesto') add('Total en el presupuesto', a.sinTotal? 'Sin total' : 'Con total', b.sinTotal? 'Sin total' : 'Con total');
   add('Nota visible en remito', a.notaRemito, b.notaRemito);
   add('Nota interna', a.notas, b.notas);
   add('Medidas', medidasTexto(a.medidas), medidasTexto(b.medidas));
@@ -2821,8 +2839,9 @@ function buildPaperHTML(d, c, includeNotes){
       return `<tr><td>${esc(p.desc)}</td><td class="num">${p.efvo? f(p.efvo) : ''}</td><td class="num">${p.tarj? f(p.tarj) : ''}</td></tr>`; // sin valor: casillero vacío (no "$0")
     }).join('');
     let rows = `<tr class="rule"><td colspan="3"></td></tr>`;
-    if(d.totalEfvoARS||d.totalTarjARS) rows += `<tr class="totalrow"><td>Total</td><td class="num">${fmtARS(d.totalEfvoARS||0)}</td><td class="num">${fmtARS(d.totalTarjARS||0)}</td></tr>`;
-    if(d.totalEfvoUSD||d.totalTarjUSD) rows += `<tr class="totalrow"><td>Total</td><td class="num">${fmtUSD(d.totalEfvoUSD||0)}</td><td class="num">${fmtUSD(d.totalTarjUSD||0)}</td></tr>`;
+    if(d.sinTotal) rows = ''; // "Sin total": solo los valores de cada prenda
+    else if(d.totalEfvoARS||d.totalTarjARS) rows += `<tr class="totalrow"><td>Total</td><td class="num">${fmtARS(d.totalEfvoARS||0)}</td><td class="num">${fmtARS(d.totalTarjARS||0)}</td></tr>`;
+    if(!d.sinTotal && (d.totalEfvoUSD||d.totalTarjUSD)) rows += `<tr class="totalrow"><td>Total</td><td class="num">${fmtUSD(d.totalEfvoUSD||0)}</td><td class="num">${fmtUSD(d.totalTarjUSD||0)}</td></tr>`;
     totalsHTML = rows;
   } else {
     theadCols = `<th>Detalle</th><th></th><th class="num">Valor</th>`;
