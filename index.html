@@ -556,7 +556,7 @@ body.role-admin .doctype-btns button.pago{display:block}
 .prov-pill.rarreglo{color:#b35c85;border-color:#efc3d6}
 
 /* ====== Telas/Arreglos (dic 2026): resumen plegable + una línea abierta + barra fija ====== */
-#modal-egreso .modal-eg{max-width:920px;padding:18px 20px 0}
+#modal-egreso .modal-eg{max-width:860px;padding:18px 20px 0}
 #modal-egreso .eg-top:not(.eg-bottom){gap:28px;align-items:flex-end;margin:2px 0 12px}
 #modal-egreso .eg-top .field{width:auto}
 #modal-egreso .eg-top label,#modal-egreso .eg-pago-row label,#modal-egreso .eg-body label{font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:#b3a891;margin-bottom:2px}
@@ -642,14 +642,14 @@ body.role-admin .doctype-btns button.pago{display:block}
   #modal-egreso .eg-line.abierta .eg-head,#modal-egreso .eg-line.abierta .eg-body{display:contents}
   #modal-egreso .eg-line.abierta .eg-body label{display:none}
   #modal-egreso .eg-line.abierta .eg-cod{order:1;flex:0 0 44px}
-  #modal-egreso .eg-line.abierta .eg-cli{order:2;flex:1 1 112px;max-width:180px}
-  #modal-egreso .eg-line.abierta .eg-pren{order:3;flex:1 1 140px;max-width:220px}
-  #modal-egreso .eg-line.abierta .eg-det{order:4;flex:3 1 180px}
+  #modal-egreso .eg-line.abierta .eg-cli{order:2;flex:0 1 112px}
+  #modal-egreso .eg-line.abierta .eg-pren{order:3;flex:0 1 140px}
+  #modal-egreso .eg-line.abierta .eg-det{order:4;flex:0 1 180px}
   #modal-egreso .eg-line.abierta .eg-tp{order:5;flex:0 0 auto}
   #modal-egreso .eg-line.abierta .eg-c{order:6;flex:0 0 40px}
   #modal-egreso .eg-line.abierta .eg-v{order:7;flex:0 0 80px}
   #modal-egreso .eg-line.abierta .eg-sub{order:8;flex:0 0 auto;min-width:84px;margin-left:4px;font-size:13.5px}
-  #modal-egreso .eg-line.abierta .rm-row{order:9}
+  #modal-egreso .eg-line.abierta .rm-row{order:9;margin-left:auto}
   #modal-egreso .eg-line.abierta .eg-stat{order:10}
   #modal-egreso .eg-line.abierta:has(.eg-stat:not(:empty)){flex-wrap:wrap}
   #modal-egreso .eg-line.abierta .eg-stat:not(:empty){flex:1 0 100%;margin:0}
@@ -658,6 +658,12 @@ body.role-admin .doctype-btns button.pago{display:block}
 }
 #modal-egreso .eg-sw{gap:10px}
 #modal-egreso .eg-sw span{font-weight:700;min-width:10px;text-align:center}
+
+/* Planilla Telas/Arreglos más compacta (dic 2026): filas más bajas para scrollear menos */
+#egresos-table tbody td{height:23px;padding-top:1px;padding-bottom:1px;line-height:1.2}
+#egresos-table tbody td .eg-estado{height:18px;padding:1px 6px;font-size:9.5px}
+#egresos-table tbody td input,#egresos-table tbody td select:not(.eg-estado){height:20px;padding-top:0;padding-bottom:0;font-size:11px}
+#egresos-table tbody td .prov-pill,#egresos-table tbody td [class*="prov"]{padding-top:0;padding-bottom:0;line-height:1.35}
 </style>
 </head>
 <body>
