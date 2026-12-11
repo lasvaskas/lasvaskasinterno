@@ -265,7 +265,7 @@ with sync_playwright() as p:
     # layout: producto en una sola linea en escritorio
     ev("openClienteDetail('c1')"); wait()
     ev("openDocModal('venta')"); wait(100); ev("addProductoRow()")
-    ys=ev("(()=>{const r=document.querySelector('.prod-row');return [...r.querySelectorAll('input,select')].map(e=>Math.round(e.getBoundingClientRect().top))})()")
+    ys=ev("(()=>{const r=document.querySelector('.prod-row');return [...r.querySelectorAll('input,select')].filter(e=>e.offsetParent).map(e=>Math.round(e.getBoundingClientRect().top))})()")
     ok('producto en una sola linea (escritorio)', max(ys)-min(ys)<=2)
     ev("closeModal('modal-doc')")
     # Edicion de filas desde la planilla (admin): saldo / pago libre y orden preservado

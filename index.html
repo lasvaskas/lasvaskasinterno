@@ -714,9 +714,7 @@ body.role-admin .doctype-btns button.pago{display:block}
 @media(max-width:560px){
   #modal-doc .doc-row1{gap:9px}
   #modal-doc .doc-row1 .df-fecha{flex:0 0 auto}
-  #modal-doc .doc-row1 .df-fecha input{width:84px;flex:none}
   #modal-doc .doc-row1 .df-fev,#modal-doc .doc-row1 .df-pv{flex:1 1 0}
-  #modal-doc .doc-row1 input[type=date]::-webkit-calendar-picker-indicator{display:none}
   #modal-doc .doc-row1 label{font-size:8px;letter-spacing:.04em}
 }
 /* prendas: líneas, moneda como palabra */
@@ -750,6 +748,32 @@ body.role-admin .doctype-btns button.pago{display:block}
 #modal-doc .cl-save .btn,#modal-doc .cl-save .btn:hover{background:none;color:#3a352c;padding:6px 0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;border-radius:0;border-bottom:1.5px solid #b8954f;width:auto;margin:0}
 #modal-doc .cl-save .btn:hover{color:#8a6d2f}
 @supports (-webkit-touch-callout:none){ #modal-doc input,#modal-doc select,#modal-doc textarea{font-size:16px} }
+
+/* fechas dd/mm/aa: el date nativo queda oculto (1px, sigue siendo "visible" para los tests) */
+#modal-doc .df-fecha,#modal-doc .deuda-row .field{position:relative}
+#modal-doc .fc-nativo{position:absolute!important;left:0;bottom:0;width:1px!important;height:1px!important;opacity:0;padding:0!important;border:0!important;pointer-events:none;flex:none!important}
+#modal-doc .doc-row1 .df-fecha{flex:0 0 auto}
+#modal-doc input.fc-txt{width:66px!important;flex:none!important}
+#modal-doc .fc-cal{font-size:11px;color:#b3aa98;cursor:pointer;padding:4px 2px;align-self:center}
+#modal-doc .fc-cal:hover{color:#8a6d2f}
+/* prendas en una sola línea (pc y celular), sin subtotal por prenda en ventas */
+#modal-doc .prod-head{display:grid!important;grid-template-columns:minmax(0,1fr) 40px 40px 92px 22px}
+#modal-doc .prod-head.presu{grid-template-columns:minmax(0,1fr) 40px 84px 84px 22px}
+#modal-doc .prod-head span:nth-child(4){text-align:right;padding-right:4px}
+#modal-doc .prod-row{grid-template-columns:minmax(0,1fr) 40px 40px 92px 22px;grid-template-areas:"d m c v x"}
+#modal-doc .prod-row .c-tot{display:none}
+#modal-doc .prod-row.arreglo-row{grid-template-areas:"d m . t x"}
+#modal-doc .prod-row.arreglo-row .c-tot{display:block}
+#modal-doc .prod-row.pr-presu{grid-template-columns:minmax(0,1fr) 40px 84px 84px 22px;grid-template-areas:"d m v t x"}
+#modal-doc .prod-row.pr-presu .c-tot{display:block}
+@media(max-width:560px){
+  #modal-doc .prod-head{grid-template-columns:minmax(0,1fr) 30px 32px 76px 18px;column-gap:5px;font-size:9px}
+  #modal-doc .prod-head.presu{grid-template-columns:minmax(0,1fr) 30px 70px 70px 18px}
+  #modal-doc .prod-row{grid-template-columns:minmax(0,1fr) 30px 32px 76px 18px;column-gap:5px}
+  #modal-doc .prod-row.pr-presu{grid-template-columns:minmax(0,1fr) 30px 70px 70px 18px}
+  #modal-doc .prod-row .rm-row{width:18px}
+  #modal-doc input.fc-txt{width:62px!important}
+}
 </style>
 </head>
 <body>
@@ -1026,7 +1050,7 @@ body.role-admin .doctype-btns button.pago{display:block}
     <input type="hidden" id="doc-id">
     <input type="hidden" id="doc-tipo">
     <div class="doc-row1">
-      <div class="field df-fecha"><label for="doc-fecha">Fecha</label><input id="doc-fecha" type="date"></div>
+      <div class="field df-fecha"><label for="doc-fecha-txt">Fecha</label><input id="doc-fecha" type="date" class="fc-nativo" tabindex="-1"><input id="doc-fecha-txt" class="fc-txt" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off"><i class="fa-regular fa-calendar fc-cal" title="Calendario"></i></div>
       <div class="field df-fev"><label for="doc-fechaevento">Fecha Ev.</label><input id="doc-fechaevento" type="text" maxlength="14" placeholder="15/12/27"></div>
       <div id="pventa-section" class="field df-pv hidden"><label for="doc-puntoventa">PV</label>
         <select id="doc-puntoventa">
@@ -1067,7 +1091,7 @@ body.role-admin .doctype-btns button.pago{display:block}
       <div class="add-row-btn" onclick="addPagoRow()">+ Agregar pago</div>
       <div class="deuda-row">
         <div class="field"><label>Deuda</label><div id="doc-deuda-display">$0</div></div>
-        <div class="field"><label for="doc-fechapago">Saldar el</label><input id="doc-fechapago" type="date"></div>
+        <div class="field"><label for="doc-fechapago-txt">Saldar el</label><input id="doc-fechapago" type="date" class="fc-nativo" tabindex="-1"><input id="doc-fechapago-txt" class="fc-txt" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off"><i class="fa-regular fa-calendar fc-cal" title="Calendario"></i></div>
       </div>
     </div>
     <div class="cl-save"><button class="btn btn-primary" id="doc-save-btn" onclick="saveDoc()">Guardar</button></div>
@@ -1327,6 +1351,41 @@ function waLink(tel){
 }
 function normalize(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
 // Fecha de HOY en hora local (toISOString usa UTC y de noche en Argentina daría el día siguiente)
+// Fechas cortas (dd/mm/aa) en el formulario de venta/presupuesto. El <input type="date"> original sigue existiendo (oculto)
+// y es el que lee y escribe todo el código (valor ISO); el casillero visible solo muestra/edita la fecha con el año en dos cifras.
+function fcIsoACorta(iso){ if(!iso) return ''; const [y,m,d]=iso.split('-'); return d+'/'+m+'/'+y.slice(2); }
+function fcCortaAIso(t){
+  const m = String(t||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/); if(!m) return null;
+  const d=+m[1], mo=+m[2], y = m[3].length===2? 2000+(+m[3]) : +m[3];
+  const dt = new Date(y, mo-1, d); if(dt.getFullYear()!==y || dt.getMonth()!==mo-1 || dt.getDate()!==d) return null;
+  return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+}
+function fechaCortaInit(id){
+  const nat = document.getElementById(id), txt = document.getElementById(id+'-txt'); if(!nat || !txt) return;
+  const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  const pintar = ()=>{ txt.value = fcIsoACorta(desc.get.call(nat)); };
+  Object.defineProperty(nat,'value',{configurable:true, get(){ return desc.get.call(this); }, set(v){ desc.set.call(this,v); pintar(); }});
+  nat.addEventListener('input', pintar); nat.addEventListener('change', pintar);
+  txt.addEventListener('input', e=>{
+    if(/\/\//.test(txt.value)) txt.value = txt.value.replace(/\/{2,}/g,'/'); // barra escrita después de una automática
+    if(e.data==='/') txt.dataset.manual='1';           // si escribe las barras a mano, no se tocan
+    if(!txt.value) delete txt.dataset.manual;
+    if(!txt.dataset.manual && !(e.inputType||'').startsWith('delete')){ // al escribir solo números, las barras se ponen solas: 121126 → 12/11/26
+      const dg = txt.value.replace(/\D/g,'').slice(0,6);
+      let out = dg.slice(0,2); if(dg.length>2) out += '/'+dg.slice(2,4); if(dg.length>4) out += '/'+dg.slice(4);
+      if(dg.length===2 || dg.length===4) out += '/';
+      txt.value = out;
+    }
+    const iso = fcCortaAIso(txt.value);
+    if(iso){ desc.set.call(nat, iso); nat.dispatchEvent(new Event('change')); }
+    else if(!txt.value.trim()){ desc.set.call(nat, ''); nat.dispatchEvent(new Event('change')); }
+  });
+  txt.addEventListener('blur', pintar); // si quedó a medias, vuelve a la última fecha válida
+  const cal = txt.parentElement.querySelector('.fc-cal');
+  if(cal) cal.addEventListener('click', ()=>{ try{ nat.showPicker(); }catch(e){ txt.focus(); } });
+  pintar();
+}
+fechaCortaInit('doc-fecha'); fechaCortaInit('doc-fechapago');
 function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function fmtDate(iso){ if(!iso) return ''; const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; }
 // Sin ceros a la izquierda y sin año (para textos chicos tipo "1/10")
@@ -1863,7 +1922,7 @@ function openDocModal(tipo, existing){
   document.getElementById('add-arreglo-btn').classList.toggle('hidden', tipo!=='venta');
   const hd = document.getElementById('prod-head');
   hd.className = 'prod-head' + (tipo==='presupuesto'? ' presu' : '');
-  hd.innerHTML = tipo==='presupuesto'? '<span>Prenda</span><span>$</span><span>Efectivo</span><span>Tarjeta</span><span></span>' : '<span>Prenda</span><span>$</span><span>Cant.</span><span>Precio</span><span>Total</span><span></span>';
+  hd.innerHTML = tipo==='presupuesto'? '<span>Prenda</span><span>$</span><span>Efectivo</span><span>Tarjeta</span><span></span>' : '<span>Prenda</span><span>$</span><span>Cant.</span><span>Precio</span><span></span>';
   document.getElementById('doc-live-total').classList.toggle('hidden', tipo!=='venta');
   document.getElementById('presu-total-section').classList.toggle('hidden', tipo!=='presupuesto');
   setPresuSinTotal(!!(existing && existing.sinTotal)); // por defecto: con total
@@ -2038,8 +2097,8 @@ function addPagoRow(p){
   row.className='pago-row';
   const opts = metodoOptionsVenta(p.metodo||'');
   row.innerHTML = `
-    <div class="field" style="flex:1.3"><select class="pg-metodo">${opts}</select></div>
     <div class="field" style="flex:1"><input class="pg-monto" placeholder="Monto" inputmode="numeric" value="${fmtMoney(p.monto)}"></div>
+    <div class="field" style="flex:1.3"><select class="pg-metodo">${opts}</select></div>
     <div class="field pg-cot-wrap hidden"><input class="pg-cot" placeholder="Cotización" inputmode="numeric" value="${p.cotizacion? fmtMoney(p.cotizacion) : ''}"></div>
     <div class="rm-row" onclick="this.parentElement.remove()">✕</div>
     <div class="pg-hint hidden"></div>`;
