@@ -774,6 +774,44 @@ body.role-admin .doctype-btns button.pago{display:block}
   #modal-doc .prod-row .rm-row{width:18px}
   #modal-doc input.fc-txt{width:62px!important}
 }
+
+/* ====== Medidas y Cargar egreso (dic 2026): mismo estilo de líneas que Nueva clienta / Nueva venta ====== */
+.fc-nativo{position:absolute!important;left:0;bottom:0;width:1px!important;height:1px!important;opacity:0;padding:0!important;border:0!important;pointer-events:none;flex:none!important}
+.fc-cal{font-size:11px;color:#b3aa98;cursor:pointer;padding:4px 2px;align-self:center}
+.fc-cal:hover{color:#8a6d2f}
+#modal-medidas .modal,#modal-gasto .modal{max-width:440px;padding:22px 24px 24px}
+#modal-medidas h2,#modal-gasto h2{margin-bottom:14px}
+#modal-medidas input,#modal-medidas select,#modal-gasto input,#modal-gasto select{border:none;border-bottom:1px solid #ddd5c4;border-radius:0;background:transparent;padding:6px 0 5px;font-size:14px;transition:border-color .2s}
+#modal-medidas input:focus,#modal-gasto input:focus,#modal-gasto select:focus{outline:none;border-bottom-color:#a8823f}
+#modal-medidas input::placeholder,#modal-gasto input::placeholder{color:#c4bcad}
+/* rótulo al costado + línea */
+#modal-medidas .med-grid>div,#modal-gasto .gx-row .field{display:flex;align-items:baseline;gap:6px;border-bottom:1px solid #ddd5c4;transition:border-color .2s;min-width:0;position:relative}
+#modal-medidas .med-grid>div:focus-within,#modal-gasto .gx-row .field:focus-within{border-bottom-color:#a8823f}
+#modal-medidas .med-grid>div input,#modal-gasto .gx-row .field input{border:none;flex:1;min-width:0;width:auto}
+#modal-medidas .med-grid label,#modal-gasto .gx-row label,#modal-gasto .gx-f-medios>label,#modal-medidas .med-lab{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:#a39a8a;margin:0;white-space:nowrap;font-weight:500;display:inline}
+#modal-medidas .med-grid{gap:12px 18px}
+#modal-medidas .med-grid input{text-align:right}
+#modal-medidas .med-lab{display:block;margin:18px 0 4px}
+#modal-medidas .med-otra{grid-template-columns:1fr 70px 18px;gap:12px;margin-bottom:6px}
+#modal-medidas .med-otra .med-otra-v{text-align:right}
+#modal-medidas .med-x{font-size:16px;color:#b3aa98}
+#modal-medidas .med-add,#modal-gasto .add-row-btn{border:none;border-radius:0;padding:4px 0;margin-top:6px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#8a6d2f;background:none;cursor:pointer}
+#modal-gasto .gx-row{gap:16px;margin-bottom:14px}
+#modal-gasto .gx-f-fecha{flex:0 0 auto!important}
+#modal-gasto input.fc-txt{width:66px!important;flex:none!important}
+#modal-gasto .gx-f-det{flex:1.6 1 0!important}
+#modal-gasto .gx-f-monto input{text-align:right}
+#modal-gasto .gx-sug{top:calc(100% + 1px)}
+#modal-gasto .gx-pend{border:none;border-left:2px solid #e3d9c2;border-radius:0;background:none;padding:2px 0 2px 10px}
+#modal-gasto .gx-f-medios>label{display:block;margin-bottom:2px}
+#modal-gasto .gx-medio-row{gap:12px;margin-bottom:4px}
+#modal-gasto .gx-medio-row .gx-mmonto{flex:0 0 110px}
+#modal-gasto .gx-medio-row .rm-row{height:30px;color:#b3aa98}
+#modal-medidas .cl-save,#modal-gasto .cl-save{display:flex;justify-content:flex-end;margin-top:14px}
+#modal-medidas .cl-save .btn,#modal-medidas .cl-save .btn:hover,#modal-gasto .cl-save .btn,#modal-gasto .cl-save .btn:hover{background:none;color:#3a352c;padding:6px 0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;border-radius:0;border-bottom:1.5px solid #b8954f;width:auto;margin:0}
+#modal-medidas .cl-save .btn:hover,#modal-gasto .cl-save .btn:hover{color:#8a6d2f}
+@media(max-width:560px){ #modal-gasto .gx-row{gap:10px} #modal-gasto .gx-f-det{flex:1.15 1 0!important} #modal-gasto input.fc-txt{width:62px!important} #modal-medidas .med-grid{gap:10px 12px} #modal-medidas .med-grid label{font-size:8px;letter-spacing:.04em} }
+@supports (-webkit-touch-callout:none){ #modal-medidas input,#modal-gasto input,#modal-gasto select{font-size:16px} }
 </style>
 </head>
 <body>
@@ -1166,17 +1204,19 @@ body.role-admin .doctype-btns button.pago{display:block}
     <h2 id="gx-title">Cargar egreso</h2>
     <input type="hidden" id="gx-id">
     <div class="gx-row">
-      <div class="field" style="flex:0 0 160px"><label>Fecha</label><input type="date" id="gx-fecha"></div>
-      <div class="field gx-combo"><label>Concepto</label><input id="gx-concepto" type="text" autocomplete="off" placeholder="Escribí o elegí un concepto"><div id="gx-sug" class="gx-sug hidden"></div></div>
+      <div class="field gx-f-fecha"><label for="gx-fecha-txt">Fecha</label><input type="date" id="gx-fecha" class="fc-nativo" tabindex="-1"><input id="gx-fecha-txt" class="fc-txt" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off"><i class="fa-regular fa-calendar fc-cal" title="Calendario"></i></div>
+      <div class="field gx-combo"><label for="gx-concepto">Concepto</label><input id="gx-concepto" type="text" autocomplete="off" placeholder="Escribí o elegí un concepto"><div id="gx-sug" class="gx-sug hidden"></div></div>
     </div>
     <div id="gx-pend" class="gx-pend hidden"></div>
-    <div class="field"><label>Detalle</label><input id="gx-detalle" placeholder=""></div>
-    <div class="field"><label id="gx-monto-lbl">Monto</label><input id="gx-monto" inputmode="numeric" placeholder="$" oninput="gxMediosRecalc()"></div>
-    <div class="field"><label>Medio de pago</label>
-      <div id="gx-medios"></div>
-      <div class="add-row-btn" style="margin:2px 0 0" onclick="addGxMedio()"><i class="fa-solid fa-plus"></i> Otro medio de pago</div>
+    <div class="gx-row">
+      <div class="field gx-f-det"><label for="gx-detalle">Detalle</label><input id="gx-detalle" placeholder=""></div>
+      <div class="field gx-f-monto"><label id="gx-monto-lbl" for="gx-monto">Monto</label><input id="gx-monto" inputmode="numeric" placeholder="$" oninput="gxMediosRecalc()"></div>
     </div>
-    <button class="btn btn-primary" style="width:100%;margin-top:6px" id="gx-guardar" onclick="saveGasto()">Guardar</button>
+    <div class="field gx-f-medios"><label>Medio de pago</label>
+      <div id="gx-medios"></div>
+      <div class="add-row-btn" style="margin:2px 0 0" onclick="addGxMedio()">+ Otro medio de pago</div>
+    </div>
+    <div class="cl-save"><button class="btn btn-primary" id="gx-guardar" onclick="saveGasto()">Guardar</button></div>
     <div id="gx-delete-row" class="hidden" style="text-align:center;margin-top:14px">
       <button class="btn-danger" style="font-size:13px" onclick="deleteGasto()">Eliminar</button>
     </div>
@@ -1385,7 +1425,7 @@ function fechaCortaInit(id){
   if(cal) cal.addEventListener('click', ()=>{ try{ nat.showPicker(); }catch(e){ txt.focus(); } });
   pintar();
 }
-fechaCortaInit('doc-fecha'); fechaCortaInit('doc-fechapago');
+fechaCortaInit('doc-fecha'); fechaCortaInit('doc-fechapago'); fechaCortaInit('gx-fecha');
 function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function fmtDate(iso){ if(!iso) return ''; const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; }
 // Sin ceros a la izquierda y sin año (para textos chicos tipo "1/10")
@@ -4711,7 +4751,7 @@ function addGxMedio(m){
 function gxMontoMoneda(){
   const sels = [...document.querySelectorAll('#gx-medios .gx-msel')];
   const usd = sels.length===1 && sels[0].value==='USD';
-  const l = document.getElementById('gx-monto-lbl'); if(l) l.textContent = usd ? 'Monto (en dólares)' : 'Monto';
+  const l = document.getElementById('gx-monto-lbl'); if(l) l.textContent = usd ? 'Monto usd' : 'Monto';
   const m = document.getElementById('gx-monto'); if(m) m.placeholder = usd ? 'usd' : '$';
 }
 // Con más de un medio, el primero se completa solo con lo que falta para llegar al monto total
@@ -4959,10 +4999,10 @@ fitSheetTables();
     <button class="modal-close" onclick="closeModal('modal-medidas')">✕</button>
     <h2>Medidas (cm)</h2>
     <div id="med-grid" class="med-grid"></div>
-    <div class="med-lab">Otra medida</div>
+    <div class="med-lab">Otras medidas</div>
     <div id="med-otras"></div>
-    <div class="foto-add" style="margin-top:8px" onclick="medidasAgregarOtra()">+ Agregar otra medida</div>
-    <button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="medidasGuardar()">Listo</button>
+    <div class="foto-add med-add" onclick="medidasAgregarOtra()">+ Agregar otra medida</div>
+    <div class="cl-save"><button class="btn btn-primary" onclick="medidasGuardar()">Listo</button></div>
   </div>
 </div>
 <div id="foto-viewer" class="foto-viewer hidden" onclick="cerrarVisorFoto()"><img id="foto-viewer-img" alt=""><div class="fv-nav fv-prev" onclick="event.stopPropagation();visorFotoMover(-1)">‹</div><div class="fv-nav fv-next" onclick="event.stopPropagation();visorFotoMover(1)">›</div><div class="fv-close">×</div></div>
