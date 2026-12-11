@@ -69,7 +69,16 @@ label{font-size:12px;color:#9a9285;display:block;margin-bottom:4px;letter-spacin
 }
 .chip-btn.active,.chip-btn.active:hover{background:#cfc19b;color:#2b261d}
 .chip-btn .nav-ic{display:inline}
-@media(max-width:520px){ .main-nav{justify-content:center;gap:5px} .main-nav .chip-btn{padding:8px 9px;gap:4px;font-size:11.5px} .main-nav .nav-ic{display:none} }
+/* Menú principal (dic 2026): palabras en mayúscula fina, la elegida subrayada; sin íconos ni cajas */
+.main-nav{gap:14px!important;flex-wrap:nowrap}
+.main-nav .nav-ic{display:none!important}
+.main-nav .chip-btn,.main-nav .chip-btn:hover,.main-nav .chip-btn.active,.main-nav .chip-btn.active:hover{background:none;border-radius:0;padding:6px 0;position:relative;white-space:nowrap;gap:0;font-size:10.5px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:#958c7d;transition:color .25s}
+.main-nav .chip-btn::after{content:'';position:absolute;left:0;right:.09em;bottom:2px;height:1px;background:#3a352c;opacity:0;transform:translateY(3px);transition:opacity .25s,transform .25s}
+@media(hover:hover){.main-nav .chip-btn:hover{color:#3a352c}.main-nav .chip-btn:hover::after{opacity:.35;transform:none}}
+.main-nav .chip-btn.active,.main-nav .chip-btn.active:hover{color:#3a352c;font-weight:600}
+.main-nav .chip-btn.active::after{opacity:1;transform:none;background:#b8954f;height:1.5px}
+.main-nav .debt-badge{font-size:9px;padding:0 5px;margin-left:3px;letter-spacing:0}
+@media(max-width:520px){ .main-nav{justify-content:space-between;width:100%;gap:4px!important;overflow:visible!important;padding-bottom:0!important} .main-nav .chip-btn,.main-nav .chip-btn:hover,.main-nav .chip-btn.active{font-size:8.8px;letter-spacing:.01em} .main-nav .debt-badge{font-size:8px;padding:0 4px;margin-left:2px} }
 .icon-btn{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f2eee3;color:#3a352c}
 .icon-btn:hover{background:#e9e3d3}
 .chip-btn{background:#f2eee3;color:#3a352c;border-radius:20px;padding:9px 14px;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:7px}
@@ -664,6 +673,20 @@ body.role-admin .doctype-btns button.pago{display:block}
 #egresos-table tbody td .eg-estado{height:18px;padding:1px 6px;font-size:9.5px}
 #egresos-table tbody td input,#egresos-table tbody td select:not(.eg-estado){height:20px;padding-top:0;padding-bottom:0;font-size:11px}
 #egresos-table tbody td .prov-pill,#egresos-table tbody td [class*="prov"]{padding-top:0;padding-bottom:0;line-height:1.35}
+
+/* ====== Nueva clienta (dic 2026): líneas en vez de cuadros, rótulo al costado, Guardar como palabra subrayada ====== */
+#modal-clienta .modal{max-width:430px;padding:22px 24px 24px}
+#modal-clienta h2{margin-bottom:14px}
+#modal-clienta .row2{gap:18px}
+#modal-clienta .field{display:flex;align-items:baseline;gap:7px;margin-bottom:12px;border-bottom:1px solid #ddd5c4;transition:border-color .2s;min-width:0}
+#modal-clienta .field:focus-within{border-bottom-color:#a8823f}
+#modal-clienta .field label{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:#a39a8a;margin:0;white-space:nowrap;font-weight:500}
+#modal-clienta .field input,#modal-clienta .field input:focus{border:none;border-radius:0;background:transparent;padding:6px 0 5px;flex:1;min-width:0;outline:none;font-size:14px}
+#modal-clienta .field input::placeholder{color:#c4bcad}
+#modal-clienta .cl-save{display:flex;justify-content:flex-end;margin-top:8px}
+#modal-clienta .cl-save .btn,#modal-clienta .cl-save .btn:hover{background:none;color:#3a352c;padding:6px 0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;border-radius:0;border-bottom:1.5px solid #b8954f;width:auto;margin:0}
+#modal-clienta .cl-save .btn:hover{color:#8a6d2f}
+@supports (-webkit-touch-callout:none){ #modal-clienta .field input{font-size:16px} }
 </style>
 </head>
 <body>
@@ -917,15 +940,15 @@ body.role-admin .doctype-btns button.pago{display:block}
     <h2 id="clienta-modal-title">Nueva clienta</h2>
     <input type="hidden" id="clienta-id">
     <div class="row2">
-      <div class="field"><label>Nombre</label><input id="clienta-nombre"></div>
-      <div class="field"><label>Apellido</label><input id="clienta-apellido"></div>
+      <div class="field"><label for="clienta-nombre">Nombre</label><input id="clienta-nombre"></div>
+      <div class="field"><label for="clienta-apellido">Apellido</label><input id="clienta-apellido"></div>
     </div>
-    <div class="field"><label>Teléfono</label><input id="clienta-telefono" placeholder="11 1234-5678"></div>
     <div class="row2">
-      <div class="field"><label>DNI</label><input id="clienta-dni"></div>
-      <div class="field"><label>Dirección</label><input id="clienta-direccion"></div>
+      <div class="field"><label for="clienta-telefono">Tel.</label><input id="clienta-telefono" inputmode="tel" placeholder="11 1234-5678"></div>
+      <div class="field"><label for="clienta-dni">DNI</label><input id="clienta-dni" inputmode="numeric"></div>
     </div>
-    <button class="btn btn-primary" style="width:100%;margin-top:6px" onclick="saveClienta()">Guardar</button>
+    <div class="field"><label for="clienta-direccion">Dir.</label><input id="clienta-direccion"></div>
+    <div class="cl-save"><button class="btn btn-primary" onclick="saveClienta()">Guardar</button></div>
     <div id="clienta-delete-row" class="hidden" style="text-align:center;margin-top:14px"><!-- solo admin -->
       <button class="btn-danger" style="font-size:13px" onclick="deleteClienta()">Eliminar clienta</button>
     </div>
@@ -1255,7 +1278,7 @@ const NAV_ITEMS = [
   {key:'venta-sheet', label:'Ventas', icon:'fa-receipt', go:'openVentasSheet()'},
   {key:'presu-sheet', label:'Presupuestos', icon:'fa-file-lines', go:'openPresupuestosSheet()'},
   {key:'deudas', label:'Deudoras', icon:'fa-hand-holding-dollar', go:'openDeudas()', badge:true},
-  {key:'egresos-sheet', label:'Telas/Arreglos', icon:'fa-shirt', go:'openEgresosSheet()', gestion:true},
+  {key:'egresos-sheet', label:'Telas/Arreg.', icon:'fa-shirt', go:'openEgresosSheet()', gestion:true},
   {key:'gastos-sheet', label:'Egresos', icon:'fa-money-bill-transfer', go:'openGastosSheet()', gestion:true}
 ];
 function buildNav(){
