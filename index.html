@@ -852,6 +852,23 @@ table.sheet-table tbody td.cli-cell,table.sheet-table tbody td.prod-cell{padding
   .sheet-monthbar{padding:9px 8px;gap:10px}
   .sheet-month-label{font-size:13.5px;min-width:120px}
 }
+
+/* ====== Celular más liviano (dic 2026, 2da tanda) ====== */
+table.sheet-table tbody td.cli-cell .sheet-client-link{display:inline-block;line-height:1.2}
+#screen-deudas .card .wa-link{margin-left:-2px}
+@media(max-width:600px){ table.sheet-table,.sheet-footer{zoom:.74} }
+@media(max-width:520px){
+  .card{padding:9px 12px}
+  .card .name{font-size:10.5px}
+  .deudora-fechapago{font-size:9.5px}
+  .deu-fecha{font-size:10.5px}
+  .deu-monto{font-size:12px}
+  .card-debt .debt-label{font-size:8.5px}
+  .card-debt .debt-amount{font-size:11.5px}
+  .card .wa-link{font-size:16px;width:30px;height:30px}
+  .deudas-total{font-size:11.5px}
+}
+@supports not (-webkit-touch-callout:none){ @media(max-width:520px){ #search-input,.sort-wrap select{font-size:12px} } }
 </style>
 </head>
 <body>
@@ -980,7 +997,7 @@ table.sheet-table tbody td.cli-cell,table.sheet-table tbody td.prod-cell{padding
   <div class="sheet-wrap">
     <table class="sheet-table" id="venta-table">
       <colgroup>
-        <col style="width:26px"><col style="width:44px"><col style="width:120px"><col style="width:56px"><col style="width:82px"><col style="width:78px"><col style="width:200px"><col style="width:46px"><col style="width:48px"><col style="width:36px"><col style="width:68px"><col style="width:70px"><col style="width:172px"><col style="width:72px"><col style="width:44px"><col style="width:88px">
+        <col style="width:26px"><col style="width:44px"><col style="width:96px"><col style="width:56px"><col style="width:82px"><col style="width:78px"><col style="width:200px"><col style="width:46px"><col style="width:48px"><col style="width:36px"><col style="width:68px"><col style="width:70px"><col style="width:172px"><col style="width:72px"><col style="width:44px">
       </colgroup>
       <thead><tr>
         <th></th>
@@ -998,9 +1015,8 @@ table.sheet-table tbody td.cli-cell,table.sheet-table tbody td.prod-cell{padding
         <th><input class="sheet-filter" id="vf-metodo" placeholder="Mét. de pago" oninput="applySheetFilters('venta')"></th>
         <th><input class="sheet-filter" id="vf-dni" placeholder="DNI" oninput="applySheetFilters('venta')"></th>
         <th><input class="sheet-filter" id="vf-factura" placeholder="Fact." oninput="applySheetFilters('venta')"></th>
-        <th><input class="sheet-filter" id="vf-celular" placeholder="Celular" oninput="applySheetFilters('venta')"></th>
       </tr></thead>
-      <tbody id="venta-sheet-body"><tr><td colspan="16" class="sheet-empty">Cargando...</td></tr></tbody>
+      <tbody id="venta-sheet-body"><tr><td colspan="15" class="sheet-empty">Cargando...</td></tr></tbody>
     </table>
   </div>
   <div id="venta-footer" class="sheet-footer"></div>
@@ -1753,7 +1769,6 @@ function renderClientasList(){
     <div class="card">
       <div class="card-main" onclick="openClienteDetail('${c.id}')">
         <div class="name">${esc(c.nombre)} ${esc(c.apellido)}</div>
-        <div class="meta">${esc(c.telefono||'')}</div>
       </div>
       ${debt? `<div class="card-debt" onclick="openClienteDetail('${c.id}')"><div class="debt-label">Debe</div><div class="debt-amount">${fmtDebtObj(debt)}</div></div>` : ''}
       ${c.telefono? `<a class="wa-link" href="${waLink(c.telefono)}" target="_blank" onclick="event.stopPropagation()"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
@@ -3346,12 +3361,12 @@ function renderDeudasList(items){
     return `<div class="card ${vencida?'deuda-vencida':''}" onclick="deudaClick('${it.clienteId}','${it.id}')">
       <div>
         <div class="name">${esc(it.clienteNombre)} ${esc(it.clienteApellido)}</div>
-        <div class="meta">${esc(it.clienteTelefono)}</div>
         ${it.fechaPago? `<div class="deudora-fechapago">Fecha para saldar deuda: ${fmtDate(it.fechaPago)}</div>` : (vencida30? '<div class="deudora-fechapago">Vencidos los 30 días para el saldo de deuda</div>' : '')}
       </div>
       <div style="display:flex;align-items:center;gap:10px">
         <span class="deu-fecha">${fmtDateShort(it.fecha)}</span>
         <span class="debe deu-monto">${debe}</span>
+        ${it.clienteTelefono? `<a class="wa-link" href="${waLink(it.clienteTelefono)}" target="_blank" title="Escribir por WhatsApp" onclick="event.stopPropagation()"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -3541,7 +3556,7 @@ const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto'
 let presuSheetDocsRaw = [];
 let ventaSheetDocsRaw = [];
 const PRESU_COLS = ['clienta','fecha','fechaEvento','celular','producto','valorEfvo','valorTarj'];
-const VENTA_COLS = ['codigo','clienta','fecha','pventa','fevento','producto','cant','valorunit','total','metodo','dni','factura','celular'];
+const VENTA_COLS = ['codigo','clienta','fecha','pventa','fevento','producto','cant','valorunit','total','metodo','dni','factura'];
 function presuColText(d, col){
   switch(col){
     case 'clienta': return `${esc(d.clienteNombre)} ${esc(d.clienteApellido)}`;
@@ -3704,7 +3719,7 @@ function renderPresuSheet(docs){
         html += `<td class="vmid edit-cell" rowspan="${rowspan}">
           <span class="sheet-pencil" onclick="editSheetDoc('${d.clienteId}','${d.id}','presupuesto')"><i class="fa-solid fa-pen"></i></span>
         </td>`;
-        html += `<td class="vmid cli-cell" rowspan="${rowspan}"><b class="sheet-client-link" onclick="goToClienteFromSheet('${d.clienteId}')">${esc(d.clienteNombre)} ${esc(d.clienteApellido)}</b></td>`;
+        html += `<td class="vmid cli-cell" rowspan="${rowspan}"><b class="sheet-client-link" onclick="goToClienteFromSheet('${d.clienteId}')">${esc(d.clienteNombre)}<br>${esc(d.clienteApellido)}</b></td>`;
         html += `<td class="vmid" rowspan="${rowspan}">${fmtDateSheet(d.fecha)}</td>`;
         html += `<td class="vmid" rowspan="${rowspan}">${esc(d.fechaEvento||'')}</td>`;
         html += `<td class="vmid tel-cell" rowspan="${rowspan}">${esc(d.clienteTelefono||'')}</td>`;
@@ -3786,7 +3801,7 @@ function facturaColorClass(d){
 }
 function renderVentaSheet(docs){
   const body = document.getElementById('venta-sheet-body');
-  if(!docs.length){ body.innerHTML = '<tr><td colspan="16" class="sheet-empty">Sin ventas este mes.</td></tr>'; return; }
+  if(!docs.length){ body.innerHTML = '<tr><td colspan="15" class="sheet-empty">Sin ventas este mes.</td></tr>'; return; }
   let html = '';
   const soloVer = currentUserRole==='limitado'; // la columna Costos no existe para este rol
   docs.forEach((d, gi)=>{
@@ -3809,7 +3824,7 @@ function renderVentaSheet(docs){
             : `<span class="sheet-pencil" onclick="editSheetDoc('${d.clienteId}','${d.id}','venta')"><i class="fa-solid fa-pen"></i></span>`}
         </td>`;
         html += `<td class="vmid" rowspan="${rowspan}">${esc(d.codigo||'-')}</td>`;
-        html += `<td class="vmid cli-cell" rowspan="${rowspan}"><b class="sheet-client-link" onclick="goToClienteFromSheet('${d.clienteId}')">${esc(d.clienteNombre)} ${esc(d.clienteApellido)}</b></td>`;
+        html += `<td class="vmid cli-cell" rowspan="${rowspan}"><b class="sheet-client-link" onclick="goToClienteFromSheet('${d.clienteId}')">${esc(d.clienteNombre)}<br>${esc(d.clienteApellido)}</b></td>`;
         html += `<td class="vmid" rowspan="${rowspan}">${fmtDateSheet(d.fecha)}</td>`;
         html += `<td class="vmid" rowspan="${rowspan}">${pvChipsHTML(d.puntoVenta)}</td>`;
         html += `<td class="vmid" rowspan="${rowspan}">${esc(d.fechaEvento||'')}</td>`;
@@ -3835,7 +3850,6 @@ function renderVentaSheet(docs){
         html += `<td class="vmid" rowspan="${rowspan}">${ventaMetodoCellHTML(d)}</td>`;
         html += `<td class="vmid" rowspan="${rowspan}">${esc(d.clienteDni||'')}</td>`;
         html += `<td class="vmid" rowspan="${rowspan}">${facturaColorClass(d)? `<input class="sheet-inline-input ${facturaColorClass(d)}${d.factura? ' saved':''}" value="${esc(d.factura||'')}" data-cliente-id="${d.clienteId}" data-venta-id="${d.id}" onkeydown="if(event.key==='Enter'){this.blur()}" onchange="updateFacturaInline(this)">` : ''}</td>`;
-        html += `<td class="vmid tel-cell" rowspan="${rowspan}">${esc(d.clienteTelefono||'')}</td>`;
       }
       html += `</tr>`;
     });
