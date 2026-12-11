@@ -817,6 +817,29 @@ body.role-admin .doctype-btns button.pago{display:block}
 #modal-gasto .gx-medio-row{position:relative}
 #modal-gasto .gx-medio-row .mp-row{flex:1 1 auto;min-width:0;padding-top:2px}
 @media(max-width:560px){ #modal-gasto .gx-medio-row .gx-mmonto{flex:0 0 78px} }
+
+/* ====== Tarjetas más livianas (dic 2026): letras más chicas, menos relleno; menú del celular repartido en todo el ancho ====== */
+@media(max-width:520px){ .topbar-3col .topbar-center.main-nav{justify-content:space-between} }
+@media(max-width:380px){ .main-nav .chip-btn,.main-nav .chip-btn:hover,.main-nav .chip-btn.active{font-size:8.5px;letter-spacing:0} .main-nav .debt-badge{padding:0 3px} }
+.card{padding:11px 14px;margin-bottom:8px}
+.card .name{font-size:11.5px;letter-spacing:.09em}
+.card .meta{font-size:11.5px;margin-top:3px}
+.deudora-fechapago{font-size:10.5px;margin-top:3px}
+.deu-fecha{color:#6d6657;font-size:11.5px;font-weight:400}
+.deu-monto{font-weight:600;color:#e07a6b;font-size:14px}
+.card-debt .debt-label{font-size:9.5px;letter-spacing:.08em}
+.card-debt .debt-amount{font-size:12.5px}
+.card .wa-link{font-size:17px;width:32px;height:32px}
+.deudas-total{font-size:12.5px}
+.deudas-total b{font-weight:600}
+@media(max-width:520px){
+  .card{padding:10px 13px;margin-bottom:7px;border-radius:9px}
+  .card .name{font-size:11px}
+  .card .meta{font-size:11px}
+  .deudora-fechapago{font-size:10px}
+  .deu-fecha{font-size:11px}
+  .deu-monto{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -3315,8 +3338,8 @@ function renderDeudasList(items){
         ${it.fechaPago? `<div class="deudora-fechapago">Fecha para saldar deuda: ${fmtDate(it.fechaPago)}</div>` : (vencida30? '<div class="deudora-fechapago">Vencidos los 30 días para el saldo de deuda</div>' : '')}
       </div>
       <div style="display:flex;align-items:center;gap:10px">
-        <span style="color:#3a352c;font-weight:400;font-size:13px">${fmtDateShort(it.fecha)}</span>
-        <span class="debe" style="font-weight:700;color:#e07a6b">${debe}</span>
+        <span class="deu-fecha">${fmtDateShort(it.fecha)}</span>
+        <span class="debe deu-monto">${debe}</span>
       </div>
     </div>`;
   }).join('');
