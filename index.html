@@ -840,6 +840,18 @@ body.role-admin .doctype-btns button.pago{display:block}
   .deu-fecha{font-size:11px}
   .deu-monto{font-size:13px}
 }
+
+/* ====== Planillas (dic 2026): nada se sale de su casillero; en el celular todo más chico ====== */
+table.sheet-table tbody td.tel-cell{white-space:normal;overflow-wrap:anywhere;line-height:1.15;font-size:10.5px;padding-left:3px;padding-right:3px}
+table.sheet-table tbody td{overflow:hidden}
+table.sheet-table tbody td{padding-left:3px;padding-right:3px}
+table.sheet-table tbody td.cli-cell,table.sheet-table tbody td.prod-cell{padding-left:5px;padding-right:5px}
+@media(max-width:600px){
+  table.sheet-table,.sheet-footer{zoom:.82}
+  .sheet-wrap{padding:6px}
+  .sheet-monthbar{padding:9px 8px;gap:10px}
+  .sheet-month-label{font-size:13.5px;min-width:120px}
+}
 </style>
 </head>
 <body>
@@ -3695,7 +3707,7 @@ function renderPresuSheet(docs){
         html += `<td class="vmid cli-cell" rowspan="${rowspan}"><b class="sheet-client-link" onclick="goToClienteFromSheet('${d.clienteId}')">${esc(d.clienteNombre)} ${esc(d.clienteApellido)}</b></td>`;
         html += `<td class="vmid" rowspan="${rowspan}">${fmtDateSheet(d.fecha)}</td>`;
         html += `<td class="vmid" rowspan="${rowspan}">${esc(d.fechaEvento||'')}</td>`;
-        html += `<td class="vmid" rowspan="${rowspan}">${esc(d.clienteTelefono||'')}</td>`;
+        html += `<td class="vmid tel-cell" rowspan="${rowspan}">${esc(d.clienteTelefono||'')}</td>`;
       }
       html += `<td class="prod-cell">${esc(p.desc)}</td>`;
       // Notas: un solo botón (ojo) centrado en toda la fila del presupuesto
@@ -3823,7 +3835,7 @@ function renderVentaSheet(docs){
         html += `<td class="vmid" rowspan="${rowspan}">${ventaMetodoCellHTML(d)}</td>`;
         html += `<td class="vmid" rowspan="${rowspan}">${esc(d.clienteDni||'')}</td>`;
         html += `<td class="vmid" rowspan="${rowspan}">${facturaColorClass(d)? `<input class="sheet-inline-input ${facturaColorClass(d)}${d.factura? ' saved':''}" value="${esc(d.factura||'')}" data-cliente-id="${d.clienteId}" data-venta-id="${d.id}" onkeydown="if(event.key==='Enter'){this.blur()}" onchange="updateFacturaInline(this)">` : ''}</td>`;
-        html += `<td class="vmid" rowspan="${rowspan}">${esc(d.clienteTelefono||'')}</td>`;
+        html += `<td class="vmid tel-cell" rowspan="${rowspan}">${esc(d.clienteTelefono||'')}</td>`;
       }
       html += `</tr>`;
     });
