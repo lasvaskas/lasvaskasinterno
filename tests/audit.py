@@ -9,6 +9,8 @@ with sync_playwright() as p:
     errs=[]; pg.on('pageerror',lambda e:errs.append('JS:'+str(e))); pg.on('dialog',lambda d:(errs.append('DIALOG:'+d.message),d.accept()))
     pg.route('**/*',lambda r: r.fulfill(body='',content_type='application/javascript') if ('gstatic' in r.request.url or 'html2canvas' in r.request.url) else (r.continue_() if r.request.url.startswith('file') else r.abort()))
     pg.add_init_script(f"window.__ROLE='{role}';"); pg.add_init_script(mock)
+    # La app muestra algunos textos en mayúscula solo con CSS (nombres de clientas, menú); los tests comparan el texto real.
+    pg.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='*{text-transform:none!important}';document.head.appendChild(st)})")
     pg.goto('file://'+os.environ.get('INDEX',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','index.html'))); pg.wait_for_timeout(500)
     ev=pg.evaluate
     txt=lambda sel: ev(f"document.querySelector('{sel}').innerText.replace(/\\s+/g,' ')")

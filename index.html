@@ -687,6 +687,69 @@ body.role-admin .doctype-btns button.pago{display:block}
 #modal-clienta .cl-save .btn,#modal-clienta .cl-save .btn:hover{background:none;color:#3a352c;padding:6px 0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;border-radius:0;border-bottom:1.5px solid #b8954f;width:auto;margin:0}
 #modal-clienta .cl-save .btn:hover{color:#8a6d2f}
 @supports (-webkit-touch-callout:none){ #modal-clienta .field input{font-size:16px} }
+
+/* ====== Nombres de clientas (dic 2026): mayúscula fina, como el menú ====== */
+.card .name,.client-header .cname,.sheet-client-link,.eg-res .r-cli,#modal-egreso .eg-clienta{text-transform:uppercase;letter-spacing:.08em;font-family:'Jost',sans-serif}
+.card .name{font-size:12.5px;font-weight:600}
+.client-header .cname{font-size:17px;font-weight:500;letter-spacing:.11em}
+.sheet-client-link{font-size:10.5px;font-weight:600;letter-spacing:.05em}
+.eg-res .r-cli{font-size:.92em;letter-spacing:.05em}
+#modal-egreso .eg-clienta{letter-spacing:.04em}
+/* ====== Nueva venta / presupuesto (dic 2026): líneas en vez de cuadros, mismo estilo que Nueva clienta ====== */
+#modal-doc input,#modal-doc select,#modal-doc textarea{border:none;border-bottom:1px solid #ddd5c4;border-radius:0;background:transparent;transition:border-color .2s}
+#modal-doc input:focus,#modal-doc select:focus,#modal-doc textarea:focus{outline:none;border-bottom-color:#a8823f}
+#modal-doc input::placeholder,#modal-doc textarea::placeholder{color:#c4bcad}
+#modal-doc h2{margin-bottom:12px}
+#modal-doc .doc-row1{display:flex;gap:14px;margin-bottom:10px}
+#modal-doc .doc-row1 .df-fecha{flex:1.25}#modal-doc .doc-row1 .df-fev{flex:1}#modal-doc .doc-row1 .df-pv{flex:1.05}
+#modal-doc .doc-row1 .field,#modal-doc #doc-codigo-field,#modal-doc .deuda-row .field{display:flex;align-items:baseline;gap:6px;margin-bottom:0;border-bottom:1px solid #ddd5c4;transition:border-color .2s;min-width:0}
+#modal-doc #doc-codigo-field{margin-bottom:10px}
+#modal-doc .doc-row1 .field:focus-within,#modal-doc #doc-codigo-field:focus-within,#modal-doc .deuda-row .field:focus-within{border-bottom-color:#a8823f}
+#modal-doc .doc-row1 .field.hidden{display:none}
+#modal-doc .doc-row1 label,#modal-doc #doc-codigo-field label,#modal-doc .deuda-row label{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:#a39a8a;margin:0;white-space:nowrap;font-weight:500}
+#modal-doc .doc-row1 input,#modal-doc .doc-row1 select,#modal-doc #doc-codigo-field input,#modal-doc .deuda-row input{border:none;padding:6px 0 5px;flex:1;min-width:0;width:auto;font-size:14px}
+#modal-doc .doc-row1 select{-webkit-appearance:none;appearance:none;cursor:pointer;background:transparent}
+#modal-doc .deuda-row{gap:14px;margin-top:6px;align-items:baseline}
+#modal-doc #doc-deuda-display{padding:6px 0 5px;font-size:14px;font-weight:700}
+@media(max-width:560px){
+  #modal-doc .doc-row1{gap:9px}
+  #modal-doc .doc-row1 .df-fecha{flex:0 0 auto}
+  #modal-doc .doc-row1 .df-fecha input{width:84px;flex:none}
+  #modal-doc .doc-row1 .df-fev,#modal-doc .doc-row1 .df-pv{flex:1 1 0}
+  #modal-doc .doc-row1 input[type=date]::-webkit-calendar-picker-indicator{display:none}
+  #modal-doc .doc-row1 label{font-size:8px;letter-spacing:.04em}
+}
+/* prendas: líneas, moneda como palabra */
+#modal-doc .prod-head{margin-top:6px}
+#modal-doc .prod-row{border-bottom:none;padding-bottom:2px;margin-bottom:6px}
+#modal-doc .prod-row input,#modal-doc .prod-row select,#modal-doc .prod-row textarea{height:32px;min-height:32px;padding:6px 4px}
+#modal-doc .prod-row .c-mon select{background:transparent;border:none;border-bottom:1px solid #ddd5c4;color:#8f6c2a}
+#modal-doc .prod-row input[readonly]{border-bottom-color:transparent}
+#modal-doc .prod-row .rm-row{height:32px;color:#b3aa98}
+/* "+ Prenda · + Arreglos/otros" y "+ Agregar pago" como palabras */
+#modal-doc .add-pills{gap:16px;margin:4px 0 10px}
+#modal-doc .add-pill,#modal-doc .add-row-btn{background:none;padding:4px 0;border-radius:0;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#8a6d2f;margin:2px 0 8px}
+#modal-doc .add-pill:hover,#modal-doc .add-row-btn:hover{color:#3a352c}
+#modal-doc .live-total{font-size:14px;text-align:right;margin:0 0 8px}
+/* notas, medidas y foto */
+#modal-doc .nota-det summary{font-size:12.5px;font-weight:500;padding:9px 2px}
+#modal-doc .foto-add{border:none;border-radius:0;padding:4px 0;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8a6d2f}
+#modal-doc .foto-add i{display:none}
+#modal-doc .doc-extras{display:flex;flex-wrap:wrap;column-gap:20px;align-items:flex-start;margin-top:8px}
+#modal-doc .doc-extras .field{margin-bottom:4px}
+#modal-doc .doc-extras .doc-foto-field{flex:1;min-width:0}
+#modal-doc .doc-extras .fotos-grid:empty,#modal-doc .doc-extras .foto-msg:empty{display:none}
+#modal-doc #presu-total-section>label{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:#a39a8a;font-weight:500}
+#modal-doc .doc-extras .doc-med-field:has(#doc-med-sum:not(.hidden)){flex:0 0 100%}
+#modal-doc .section-label{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:#a39a8a;font-weight:500;margin:14px 0 4px}
+#modal-doc .pago-row{gap:12px;margin-bottom:4px;align-items:center}
+#modal-doc .pago-row select,#modal-doc .pago-row input{padding:6px 2px;font-size:13.5px}
+#modal-doc .pago-row .rm-row{color:#b3aa98;cursor:pointer}
+/* Guardar como palabra subrayada (igual que Nueva clienta) */
+#modal-doc .cl-save,#modal-clienta .cl-save{display:flex;justify-content:flex-end;margin-top:10px}
+#modal-doc .cl-save .btn,#modal-doc .cl-save .btn:hover{background:none;color:#3a352c;padding:6px 0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;border-radius:0;border-bottom:1.5px solid #b8954f;width:auto;margin:0}
+#modal-doc .cl-save .btn:hover{color:#8a6d2f}
+@supports (-webkit-touch-callout:none){ #modal-doc input,#modal-doc select,#modal-doc textarea{font-size:16px} }
 </style>
 </head>
 <body>
@@ -962,27 +1025,24 @@ body.role-admin .doctype-btns button.pago{display:block}
     <h2 id="doc-modal-title">Nuevo presupuesto</h2>
     <input type="hidden" id="doc-id">
     <input type="hidden" id="doc-tipo">
-    <div class="row2">
-      <div class="field"><label>Fecha</label><input id="doc-fecha" type="date"></div>
-      <div class="field"><label>Fecha evento</label><input id="doc-fechaevento" type="text" maxlength="14" placeholder="ej: 15/12/27"></div>
-    </div>
-    <div class="field hidden" id="doc-codigo-field"><label>Código (solo administrador)</label><input id="doc-codigo" maxlength="8" inputmode="numeric"></div>
-    <div id="pventa-section" class="hidden">
-      <div class="field"><label>Punto de venta</label>
+    <div class="doc-row1">
+      <div class="field df-fecha"><label for="doc-fecha">Fecha</label><input id="doc-fecha" type="date"></div>
+      <div class="field df-fev"><label for="doc-fechaevento">Fecha Ev.</label><input id="doc-fechaevento" type="text" maxlength="14" placeholder="15/12/27"></div>
+      <div id="pventa-section" class="field df-pv hidden"><label for="doc-puntoventa">PV</label>
         <select id="doc-puntoventa">
           <option value="Belgrano">Belgrano</option>
           <option value="CC">CC</option>
           <option value="Préstamo">Préstamo</option>
-          <option value="Venta por señar">Venta por señar</option>
+          <option value="Venta por señar">Vta x señar</option>
         </select>
       </div>
     </div>
-    <div class="section-label">Prendas</div>
+    <div class="field hidden" id="doc-codigo-field"><label for="doc-codigo">Código (solo administrador)</label><input id="doc-codigo" maxlength="8" inputmode="numeric"></div>
     <div id="prod-head" class="prod-head"></div>
     <div id="productos-container"></div>
     <div class="add-pills">
-      <button type="button" class="add-pill pill-prod" onclick="addProductoRow()"><i class="fa-solid fa-plus"></i> Prenda</button>
-      <button type="button" id="add-arreglo-btn" class="add-pill pill-arr hidden" onclick="addArregloRow()"><i class="fa-solid fa-plus"></i> Arreglos/otros</button>
+      <button type="button" class="add-pill pill-prod" onclick="addProductoRow()">+ Prenda</button>
+      <button type="button" id="add-arreglo-btn" class="add-pill pill-arr hidden" onclick="addArregloRow()">+ Arreglos/otros</button>
     </div>
     <div id="doc-live-total" class="live-total hidden"></div>
     <div id="presu-total-section" class="field hidden" style="margin-top:10px"><label>En el presupuesto</label>
@@ -993,22 +1053,24 @@ body.role-admin .doctype-btns button.pago{display:block}
     </div>
     <details class="nota-det" id="det-nota-remito"><summary>Nota visible en remito</summary><textarea id="doc-nota-remito" rows="2"></textarea></details>
     <details class="nota-det" id="det-notas"><summary>Nota interna</summary><textarea id="doc-notas" rows="2"></textarea></details>
-    <div class="field" style="margin-top:12px"><label class="foto-add" id="doc-med-btn" onclick="medidasAbrir()"><i class="fa-solid fa-ruler"></i> Medidas</label>
+    <div class="doc-extras">
+    <div class="field doc-med-field"><label class="foto-add" id="doc-med-btn" onclick="medidasAbrir()"><i class="fa-solid fa-ruler"></i> Medidas</label>
       <div id="doc-med-sum" class="med-sum hidden"></div></div>
-    <div class="field">      <div id="doc-fotos" class="fotos-grid"></div>
+    <div class="field doc-foto-field">      <div id="doc-fotos" class="fotos-grid"></div>
       <label class="foto-add" id="doc-foto-add"><input type="file" accept="image/*" multiple id="doc-foto-input" hidden onchange="docFotoAgregar(this)"><i class="fa-solid fa-camera"></i> Agregar foto</label>
       <div id="doc-foto-msg" class="foto-msg"></div>
+    </div>
     </div>
     <div id="pagos-section" class="hidden">
       <div class="section-label">Pagos</div>
       <div id="pagos-container"></div>
-      <div class="add-row-btn" onclick="addPagoRow()"><i class="fa-solid fa-plus"></i> Agregar pago</div>
+      <div class="add-row-btn" onclick="addPagoRow()">+ Agregar pago</div>
       <div class="deuda-row">
         <div class="field"><label>Deuda</label><div id="doc-deuda-display">$0</div></div>
-        <div class="field"><label>Fecha para saldar deuda</label><input id="doc-fechapago" type="date"></div>
+        <div class="field"><label for="doc-fechapago">Saldar el</label><input id="doc-fechapago" type="date"></div>
       </div>
     </div>
-    <button class="btn btn-primary" id="doc-save-btn" style="width:100%;margin-top:10px" onclick="saveDoc()">Guardar</button>
+    <div class="cl-save"><button class="btn btn-primary" id="doc-save-btn" onclick="saveDoc()">Guardar</button></div>
     <div id="doc-hist-row" class="hidden" style="text-align:center;margin-top:14px">
       <button type="button" class="hist-link" onclick="abrirHistorial()"><i class="fa-solid fa-clock-rotate-left"></i> Historial de cambios</button>
     </div>
@@ -4152,10 +4214,10 @@ function egResumen(row){
   const cod = v('.eg-codigo'), det = v('.eg-detalle'), cli = v('.eg-clienta'), pren = egPrendaTexto(row);
   const tipo = row.querySelector('.eg-tipo').value;
   const tipoTxt = tipo==='Rufina arreglos' ? 'Arreglo' : (tipo==='Rufina nuevo' ? 'Nuevo' : '');
-  const info = [cli, pren, tipoTxt].filter(Boolean).join(' · ');
+  const info = [cli? '<span class="r-cli">'+esc(cli)+'</span>' : '', esc(pren||''), esc(tipoTxt)].filter(Boolean).join(' · ');
   const err = row.querySelector('.eg-stat').classList.contains('err');
   res.innerHTML = `<span class="r-cod">${esc(cod||'—')}</span>
-    <span class="r-d"><b>${esc(det || '(sin detalle)')}</b><span>${err? '<i class="r-err">'+esc(row.querySelector('.eg-stat').textContent)+'</i>' : esc(info)}</span></span>
+    <span class="r-d"><b>${esc(det || '(sin detalle)')}</b><span>${err? '<i class="r-err">'+esc(row.querySelector('.eg-stat').textContent)+'</i>' : info}</span></span>
     <span class="r-q">${esc(v('.eg-cant')||'0')} × ${esc(v('.eg-valor') ? '$'+v('.eg-valor') : '$0')}</span>
     <b class="r-st">${esc(row.querySelector('.eg-sub b').textContent)}</b><span class="r-chev">›</span>`;
 }
