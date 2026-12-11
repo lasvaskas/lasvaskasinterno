@@ -812,6 +812,11 @@ body.role-admin .doctype-btns button.pago{display:block}
 #modal-medidas .cl-save .btn:hover,#modal-gasto .cl-save .btn:hover{color:#8a6d2f}
 @media(max-width:560px){ #modal-gasto .gx-row{gap:10px} #modal-gasto .gx-f-det{flex:1.15 1 0!important} #modal-gasto input.fc-txt{width:62px!important} #modal-medidas .med-grid{gap:10px 12px} #modal-medidas .med-grid label{font-size:8px;letter-spacing:.04em} }
 @supports (-webkit-touch-callout:none){ #modal-medidas input,#modal-gasto input,#modal-gasto select{font-size:16px} }
+
+/* Cargar egreso: medios de pago como palabras subrayadas (igual que Registrar pago) */
+#modal-gasto .gx-medio-row{position:relative}
+#modal-gasto .gx-medio-row .mp-row{flex:1 1 auto;min-width:0;padding-top:2px}
+@media(max-width:560px){ #modal-gasto .gx-medio-row .gx-mmonto{flex:0 0 78px} }
 </style>
 </head>
 <body>
@@ -4738,6 +4743,7 @@ function addGxMedio(m){
   cont.appendChild(row);
   row.querySelector('.gx-msel').value = m.medio||'';
   row.querySelector('.gx-msel').addEventListener('change', gxMontoMoneda);
+  pintarMetodoBotones(row.querySelector('.gx-msel')); // medios como palabras (EFVO · USD · MP · BANCO · TARJ), la elegida subrayada
   const mm = row.querySelector('.gx-mmonto'); mm.value = m.monto ? fmtMoneyDec(m.monto) : '';
   attachMoneyDecInput(mm);
   mm.addEventListener('input', ()=>gxMediosRecalc(row));
