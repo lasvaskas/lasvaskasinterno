@@ -693,7 +693,7 @@ with sync_playwright() as p:
     ok('Exportar: columnas en orden y crecen según la prenda con más líneas', H==['Código','Clienta','Fecha','Punto de venta','Prenda','Cantidad','Valor unitario','Moneda','Pago','Avíos','Telas 1','Telas 2','Rufina nuevo 1','Rufina arreglos 1'])
     ok('Exportar: una fila por prenda (6 filas)', len(R)==6)
     ok('Exportar: costos del vestido (avíos, 2 telas, rufina nuevo)', R[0][9]==5000 and R[0][10]==18000 and R[0][11]==7500 and R[0][12]==12000 and R[0][13] is None)
-    ok('Exportar: Pago repetido en todas las filas de la venta', R[0][8]==R[1][8] and 'Efectivo $50.000' in R[0][8] and 'Transf. BF $35.000' in R[0][8])
+    ok('Exportar: Pago una sola vez por venta (en su primera prenda)', 'Efectivo $50.000' in R[0][8] and 'Transf. BF $35.000' in R[0][8] and not R[1][8])
     ok('Exportar: avíos se suman y arreglos de Rufina van por cantidad', R[1][9]==10000 and R[1][13]==3 and R[1][5]==2 and R[1][6]==30000)
     ok('Exportar: CC (Concepto C) queda sin cantidad, valor ni costos', R[2][4]=='Camisa para Concepto C' and R[2][5] is None and R[2][6] is None and R[2][7]=='' and R[2][9] is None)
     ok('Exportar: Salda c/c incluido sin valor', R[3][3]=='Salda c/c' and R[3][6] is None and 'Efectivo $20.000' in R[3][8])
