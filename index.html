@@ -3889,6 +3889,12 @@ function ventasExportData(docs){
       const sinImporte = !!(d.esSaldoMovimiento || p.texto || p.puntoVenta==='CC'); // Salda c/c y CC (Concepto C): no cuentan ni prenda ni valor
       const f = {codigo:d.codigo||'', clienta:`${d.clienteNombre||''} ${d.clienteApellido||''}`.trim(), fecha:d.fecha, pv:d.puntoVenta||'',
         prenda:p.desc||'', cant:null, valor:null, moneda:'', pago:(i===0 ? ventaPagoTexto(d) : ''), avios:null, telas:[], rnuevo:[], rarreglo:[]};
+      // CC (Concepto C): en el Excel sí va la cantidad y el valor de cada prenda, como en el remito (sin costos)
+      if(sinImporte && !d.esSaldoMovimiento && !p.texto && p.puntoVenta==='CC'){
+        f.cant = p.esArreglo ? null : (numDec(p.cant) || null);
+        f.valor = p.esArreglo ? (p.total||0) : (p.valorUnit||0);
+        f.moneda = p.moneda==='USD' ? 'USD' : 'ARS';
+      }
       if(!sinImporte){
         f.cant = p.esArreglo ? null : (numDec(p.cant) || null);
         f.valor = p.esArreglo ? (p.total||0) : (p.valorUnit||0);
