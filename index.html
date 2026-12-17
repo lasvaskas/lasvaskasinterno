@@ -4059,6 +4059,7 @@ function ccRepartir(monto, pesos, decimales){
   partes[partes.length-1] = Math.round((monto - partes.slice(0,-1).reduce((a,b)=>a+b,0))*f)/f;
   return partes;
 }
+const CC_METODO_NOMBRE = {EFVO_ARS:'Efectivo', EFVO_USD:'Efectivo', TARJ:'Tarjeta', TRBF:'Transferencia BF', TRBF_USD:'Transferencia BF', TRVF:'Transferencia VF', CARI:'Pago a Cari'};
 function ventasCCData(docs){
   const ventas = [], porMetodo = {}, totales = {ARS:0, USD:0};
   let nPrendas = 0, deudaARS = 0, deudaUSD = 0;
@@ -4069,21 +4070,27 @@ function ventasCCData(docs){
     const cot = ((d.pagos||[]).find(p=>p.cotizacion)||{}).cotizacion || 0;
     const precios = prods.map(p=>{ const t = p.esArreglo ? (p.total||0) : (p.total!=null ? p.total : (numDec(p.cant)||1)*(p.valorUnit||0)); return {monto:+t||0, moneda: p.moneda==='USD'?'USD':'ARS'}; });
     const pesos = precios.map(x=> x.moneda==='USD' ? x.monto*(cot||1) : x.monto); // para repartir, todo en la misma moneda
-    const lineas = prods.map(()=>[]);
+    // método de pago: solo el nombre (sin montos); si pagó con varios, van todos. Los totales de abajo son por precio de prenda.
+    const nombres = [], pesoMet = {};
     (d.pagos||[]).forEach(pg=>{
-      const m = METODOS[pg.metodo] || {label:pg.metodo, moneda:'ARS'}; const mon = m.moneda==='USD'?'USD':'ARS';
-      const corto = METODO_SHEET_LABEL[pg.metodo] || m.label;
-      porMetodo[m.label] = porMetodo[m.label] || {moneda:mon, monto:0}; porMetodo[m.label].monto += pg.monto||0;
-      ccRepartir(pg.monto||0, pesos, mon==='USD'?2:0).forEach((x,i)=>{ if(x) lineas[i].push(`${corto} ${ccFmtMonto(x, mon)}`); });
+      if(!(pg.monto>0)) return;
+      const m = METODOS[pg.metodo] || {label:pg.metodo, moneda:'ARS'};
+      const nom = CC_METODO_NOMBRE[pg.metodo] || String(m.label||'').replace(/ (\$|usd)$/,'');
+      if(!nombres.includes(nom)) nombres.push(nom);
+      pesoMet[nom] = (pesoMet[nom]||0) + pg.monto*(m.moneda==='USD' ? (cot||1) : 1);
     });
-    [['ARS', d.aPagarARS||0], ['USD', d.aPagarUSD||0]].forEach(([mon, debe])=>{
-      if(debe>0){ if(mon==='USD') deudaUSD += debe; else deudaARS += debe;
-        ccRepartir(debe, pesos, mon==='USD'?2:0).forEach((x,i)=>{ if(x) lineas[i].push(`Debe ${ccFmtMonto(x, mon)}`); }); }
+    const debeARS = d.aPagarARS||0, debeUSD = d.aPagarUSD||0;
+    if(debeARS>0 || debeUSD>0){ deudaARS += debeARS; deudaUSD += debeUSD; pesoMet['Queda debiendo'] = debeARS + debeUSD*(cot||1); }
+    const sumaPeso = Object.values(pesoMet).reduce((a,b)=>a+b, 0);
+    precios.forEach(x=>{
+      if(sumaPeso>0) Object.entries(pesoMet).forEach(([k,w])=>{ porMetodo[k] = porMetodo[k] || {ARS:0, USD:0}; porMetodo[k][x.moneda] += x.monto*w/sumaPeso; });
+      else { porMetodo['Sin pago registrado'] = porMetodo['Sin pago registrado'] || {ARS:0, USD:0}; porMetodo['Sin pago registrado'][x.moneda] += x.monto; }
     });
+    const pagoTxt = nombres.concat(debeARS>0 || debeUSD>0 ? ['Debe'] : []).join(' · ');
     precios.forEach(x=>{ totales[x.moneda] += x.monto; });
     nPrendas += prods.length;
     ventas.push({fecha:d.fecha, clienta:`${d.clienteNombre||''} ${d.clienteApellido||''}`.trim(),
-      prendas: prods.map((p,i)=>({desc: (p.desc||'') + (!p.esArreglo && numDec(p.cant)>1 ? ` (x${String(p.cant).replace('.',',')})` : ''), precio: ccFmtMonto(precios[i].monto, precios[i].moneda), pago: lineas[i].join(' · ')}))});
+      prendas: prods.map((p,i)=>({desc: (p.desc||'') + (!p.esArreglo && numDec(p.cant)>1 ? ` (x${String(p.cant).replace('.',',')})` : ''), precio: ccFmtMonto(precios[i].monto, precios[i].moneda), pago: pagoTxt}))});
   });
   return {ventas, nPrendas, totales, porMetodo, deudaARS, deudaUSD};
 }
@@ -4135,9 +4142,10 @@ function ventasCCPaginas(data, mesTxt){
     if(!cabe(pg) && pg.querySelectorAll('tbody').length>1){ tb.remove(); pg = nuevaPagina(false); pg.querySelector('table').appendChild(tb); }
   });
   const tot = [data.totales.ARS ? ccFmtMonto(data.totales.ARS,'ARS') : '', data.totales.USD ? ccFmtMonto(data.totales.USD,'USD') : ''].filter(Boolean).join(' + ') || '$0';
-  const orden = Object.keys(data.porMetodo).sort((a,b)=> a.localeCompare(b,'es'));
-  const filasMet = orden.map(k=> `<div class="m"><span>${esc(k.replace(/ \$$/,''))}</span><b>${esc(ccFmtMonto(data.porMetodo[k].monto, data.porMetodo[k].moneda))}</b></div>`)
-    .concat(data.deudaARS>0 || data.deudaUSD>0 ? [`<div class="m"><span>Queda debiendo</span><b>${esc([data.deudaARS>0?ccFmtMonto(data.deudaARS,'ARS'):'', data.deudaUSD>0?ccFmtMonto(data.deudaUSD,'USD'):''].filter(Boolean).join(' + '))}</b></div>`] : []).join('');
+  const montoMet = (v)=> [v.ARS ? ccFmtMonto(Math.round(v.ARS),'ARS') : '', v.USD ? ccFmtMonto(Math.round(v.USD*100)/100,'USD') : ''].filter(Boolean).join(' + ') || '$0';
+  const ultimo = (k)=> k==='Queda debiendo' ? 2 : k==='Sin pago registrado' ? 1 : 0;
+  const orden = Object.keys(data.porMetodo).sort((a,b)=> ultimo(a)-ultimo(b) || a.localeCompare(b,'es'));
+  const filasMet = orden.map(k=> `<div class="m"><span>${esc(k)}</span><b>${esc(montoMet(data.porMetodo[k]))}</b></div>`).join('');
   const cierre = document.createElement('div');
   cierre.innerHTML = `<div class="tot"><span class="l">Total ventas</span><span class="v">${esc(tot)}</span></div>`
     + (filasMet ? `<div class="mets"><div class="h">Métodos de pago</div>${filasMet}</div>` : '');
@@ -4153,8 +4161,6 @@ async function ventasCCPdf(){
   if(!data.ventas.length){ alert(`No hay ventas de CC (Concepto C) en ${mesTxt.toLowerCase()}.`); return; }
   const btn = document.getElementById('venta-cc-btn');
   btn.setAttribute('disabled','');
-  // la pestaña se abre ya (en el mismo toque) para que el navegador no la bloquee; después se le carga el PDF
-  let ventana = null; try{ ventana = window.open('', '_blank'); if(ventana) ventana.document.write('<p style="font-family:sans-serif;color:#777;padding:20px">Armando el PDF…</p>'); }catch(e){ ventana = null; }
   let armado = null;
   try{
     const [JsPDF] = await Promise.all([cargarJsPDF(), document.fonts ? document.fonts.ready : null]);
@@ -4167,13 +4173,13 @@ async function ventasCCPdf(){
       if(i>0) pdf.addPage();
       pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, W, H);
     }
-    const nombre = `ventas-CC-${m.getFullYear()}-${String(m.getMonth()+1).padStart(2,'0')}.pdf`;
+    // se descarga con nombre: "Ventas CC Diciembre 26.pdf"
+    const nombre = `Ventas CC ${MESES[m.getMonth()].charAt(0).toUpperCase() + MESES[m.getMonth()].slice(1)} ${String(m.getFullYear()).slice(-2)}.pdf`;
     const url = URL.createObjectURL(pdf.output('blob'));
-    if(ventana && !ventana.closed){ ventana.location.href = url; }
-    else { const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); }
+    const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url), 120000);
   }catch(e){
-    console.error(e); if(ventana && !ventana.closed) ventana.close();
+    console.error(e);
     alert('No se pudo generar el PDF. Revisá la conexión a internet e intentá de nuevo.');
   }finally{
     if(armado) armado.host.remove();
