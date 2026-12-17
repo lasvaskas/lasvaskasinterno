@@ -13,9 +13,9 @@
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <!-- Las hojas de estilo externas no bloquean el primer dibujo de la página: se aplican apenas llegan -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Jost:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Jost:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -869,6 +869,13 @@ table.sheet-table tbody td.cli-cell .sheet-client-link{display:inline-block;line
   .deudas-total{font-size:11.5px}
 }
 @supports not (-webkit-touch-callout:none){ @media(max-width:520px){ #search-input,.sort-wrap select{font-size:12px} } }
+
+/* ====== Botón "Ventas CC" (PDF para Concepto C) junto a Exportar Excel ====== */
+.export-wrap{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;gap:8px;align-items:center}
+.export-wrap .export-btn{position:static;transform:none}
+.export-btn .cf-m{display:none}
+body.role-limited .export-wrap{display:none}
+@media(max-width:700px){ .export-wrap{right:8px;gap:6px} #venta-cc-btn{width:auto;padding:0 9px;gap:4px} #venta-cc-btn .cf-m{display:inline;font-size:10.5px;font-weight:700} }
 </style>
 </head>
 <body>
@@ -992,7 +999,10 @@ table.sheet-table tbody td.cli-cell .sheet-client-link{display:inline-block;line
     <button class="icon-btn" onclick="shiftMonth('venta',-1)"><i class="fa-solid fa-chevron-left"></i></button>
     <div id="venta-month-label" class="sheet-month-label"></div>
     <button class="icon-btn" onclick="shiftMonth('venta',1)"><i class="fa-solid fa-chevron-right"></i></button>
-    <button class="export-btn" id="venta-export-btn" title="Exportar a Excel lo que se ve en pantalla" onclick="exportarVentasExcel()"><i class="fa-solid fa-file-excel"></i><span class="cf-t">Exportar Excel</span></button>
+    <div class="export-wrap">
+      <button class="export-btn" id="venta-cc-btn" title="PDF con las ventas de Concepto C del mes" onclick="ventasCCPdf()"><i class="fa-solid fa-file-pdf"></i><span class="cf-t">Ventas CC</span><span class="cf-m">CC</span></button>
+      <button class="export-btn" id="venta-export-btn" title="Exportar a Excel lo que se ve en pantalla" onclick="exportarVentasExcel()"><i class="fa-solid fa-file-excel"></i><span class="cf-t">Exportar Excel</span></button>
+    </div>
   </div>
   <div class="sheet-wrap">
     <table class="sheet-table" id="venta-table">
@@ -3950,6 +3960,155 @@ function cargarExcelJS(){
     document.head.appendChild(sc);
   });
   return exceljsPromesa;
+}
+/* =================== PDF "Ventas CC" (para mandarle a Concepto C) ===================
+   Todas las ventas de punto de venta CC del mes que se está viendo (sin importar los filtros de columna).
+   Cada pago (y la deuda, si queda) se reparte entre las prendas según el peso de cada una en el total de la venta
+   (ej. usd 59 por dos prendas de $41.220 y $49.680 → usd 26,75 y usd 32,25); el redondeo se ajusta en la última prenda. */
+let jspdfPromesa = null;
+function cargarJsPDF(){
+  if(window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+  if(!jspdfPromesa) jspdfPromesa = new Promise((res,rej)=>{
+    const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    sc.onload = ()=> (window.jspdf && window.jspdf.jsPDF) ? res(window.jspdf.jsPDF) : rej(new Error('sin jsPDF')); sc.onerror = ()=>{ jspdfPromesa = null; rej(new Error('no cargó')); };
+    document.head.appendChild(sc);
+  });
+  return jspdfPromesa;
+}
+function ccFmtMonto(n, moneda){
+  if(moneda==='USD'){
+    const r = Math.round(n*100)/100;
+    return 'usd ' + r.toLocaleString('es-AR', {minimumFractionDigits: Number.isInteger(r)?0:2, maximumFractionDigits:2});
+  }
+  return '$' + Math.round(n).toLocaleString('es-AR');
+}
+function ccRepartir(monto, pesos, decimales){
+  const tot = pesos.reduce((a,b)=>a+b,0), f = Math.pow(10, decimales);
+  if(!tot) return pesos.map((_,i)=> i===0 ? monto : 0);
+  const partes = pesos.map(p=> Math.round(monto*p/tot*f)/f);
+  partes[partes.length-1] = Math.round((monto - partes.slice(0,-1).reduce((a,b)=>a+b,0))*f)/f;
+  return partes;
+}
+function ventasCCData(docs){
+  const ventas = [], porMetodo = {}, totales = {ARS:0, USD:0};
+  let nPrendas = 0, deudaARS = 0, deudaUSD = 0;
+  docs.filter(d=> d.puntoVenta==='CC' && !d.esSaldoMovimiento).slice().sort((a,b)=> (a.fecha||'').localeCompare(b.fecha||'') || String(a.codigo||'').localeCompare(String(b.codigo||'')))
+  .forEach(d=>{
+    const prods = (d.productos||[]).filter(p=>!p.texto);
+    if(!prods.length) return;
+    const cot = ((d.pagos||[]).find(p=>p.cotizacion)||{}).cotizacion || 0;
+    const precios = prods.map(p=>{ const t = p.esArreglo ? (p.total||0) : (p.total!=null ? p.total : (numDec(p.cant)||1)*(p.valorUnit||0)); return {monto:+t||0, moneda: p.moneda==='USD'?'USD':'ARS'}; });
+    const pesos = precios.map(x=> x.moneda==='USD' ? x.monto*(cot||1) : x.monto); // para repartir, todo en la misma moneda
+    const lineas = prods.map(()=>[]);
+    (d.pagos||[]).forEach(pg=>{
+      const m = METODOS[pg.metodo] || {label:pg.metodo, moneda:'ARS'}; const mon = m.moneda==='USD'?'USD':'ARS';
+      const corto = METODO_SHEET_LABEL[pg.metodo] || m.label;
+      porMetodo[m.label] = porMetodo[m.label] || {moneda:mon, monto:0}; porMetodo[m.label].monto += pg.monto||0;
+      ccRepartir(pg.monto||0, pesos, mon==='USD'?2:0).forEach((x,i)=>{ if(x) lineas[i].push(`${corto} ${ccFmtMonto(x, mon)}`); });
+    });
+    [['ARS', d.aPagarARS||0], ['USD', d.aPagarUSD||0]].forEach(([mon, debe])=>{
+      if(debe>0){ if(mon==='USD') deudaUSD += debe; else deudaARS += debe;
+        ccRepartir(debe, pesos, mon==='USD'?2:0).forEach((x,i)=>{ if(x) lineas[i].push(`Debe ${ccFmtMonto(x, mon)}`); }); }
+    });
+    precios.forEach(x=>{ totales[x.moneda] += x.monto; });
+    nPrendas += prods.length;
+    ventas.push({fecha:d.fecha, clienta:`${d.clienteNombre||''} ${d.clienteApellido||''}`.trim(),
+      prendas: prods.map((p,i)=>({desc: (p.desc||'') + (!p.esArreglo && numDec(p.cant)>1 ? ` (x${String(p.cant).replace('.',',')})` : ''), precio: ccFmtMonto(precios[i].monto, precios[i].moneda), pago: lineas[i].join(' · ')}))});
+  });
+  return {ventas, nPrendas, totales, porMetodo, deudaARS, deudaUSD};
+}
+const CC_PDF_CSS = `
+.ccp{position:relative;width:794px;height:1123px;background:#fff;font-family:'Jost',sans-serif;color:#3a352c;padding:60px 64px 44px;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden}
+.ccp *{box-sizing:border-box}
+.ccp .brand{font-family:'Cormorant Garamond',serif;font-size:34px;letter-spacing:.32em;text-align:center;font-weight:500;padding-left:.32em}
+.ccp .rule{height:1px;background:#c9a96a;margin:14px auto 0;width:70px}
+.ccp .tit{text-align:center;margin-top:22px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#8a6d2f;font-weight:500}
+.ccp .mes{text-align:center;font-family:'Cormorant Garamond',serif;font-size:26px;margin-top:4px;font-style:italic;font-weight:500}
+.ccp .cnt{text-align:center;margin-top:12px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
+.ccp .mini{display:flex;justify-content:space-between;align-items:baseline;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#958c7d;border-bottom:1px solid #e3ddd0;padding-bottom:8px}
+.ccp .mini b{font-family:'Cormorant Garamond',serif;font-size:15px;letter-spacing:.28em;color:#3a352c;font-weight:500}
+.ccp table{width:100%;border-collapse:collapse;margin-top:26px;font-size:11.5px;table-layout:fixed;flex:none}
+.ccp th{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#958c7d;font-weight:500;text-align:left;padding:12px 8px 8px;border-bottom:1px solid #c9a96a}
+.ccp th.num{text-align:right}
+.ccp td{padding:9px 8px;vertical-align:top;border-bottom:1px solid #f0ebe0;overflow-wrap:anywhere}
+.ccp .num{text-align:right;white-space:nowrap} .ccp .fe{white-space:nowrap;color:#6d6657} .ccp .cl{font-weight:500} .ccp .mp{color:#6d6657;font-size:10.5px}
+.ccp .tot{display:flex;justify-content:flex-end;margin-top:22px;gap:40px;align-items:baseline}
+.ccp .tot .l{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#958c7d} .ccp .tot .v{font-size:20px;font-weight:600}
+.ccp .mets{margin-top:26px;margin-left:auto;width:300px}
+.ccp .mets .h{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#958c7d;border-bottom:1px solid #c9a96a;padding-bottom:7px;margin-bottom:4px}
+.ccp .mets .m{display:flex;justify-content:space-between;font-size:11px;color:#6d6657;padding:5px 0;border-bottom:1px solid #f0ebe0} .ccp .mets .m b{color:#3a352c;font-weight:600}
+.ccp .foot{margin-top:auto;display:flex;justify-content:center;gap:18px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#b3aa98;padding-top:16px}`;
+function ventasCCPaginas(data, mesTxt){
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;z-index:-1';
+  host.innerHTML = `<style>${CC_PDF_CSS}</style>`;
+  document.body.appendChild(host);
+  const COLS = '<colgroup><col style="width:72px"><col style="width:150px"><col><col style="width:92px"><col style="width:180px"></colgroup>';
+  const HEAD = '<thead><tr><th>Fecha</th><th>Clienta</th><th>Producto</th><th class="num">Precio</th><th>Método de pago</th></tr></thead>';
+  const paginas = [];
+  const nuevaPagina = (primera)=>{
+    const pg = document.createElement('div'); pg.className = 'ccp';
+    pg.innerHTML = (primera
+      ? `<div class="brand">LASVASKAS</div><div class="rule"></div><div class="tit">Ventas Concepto C</div><div class="mes">${esc(mesTxt)}</div>
+         <div class="cnt">${data.ventas.length} ${data.ventas.length===1?'venta':'ventas'} · ${data.nPrendas} ${data.nPrendas===1?'prenda':'prendas'}</div>`
+      : `<div class="mini"><b>LASVASKAS</b><span>Ventas Concepto C · ${esc(mesTxt)}</span></div>`)
+      + `<table>${COLS}${HEAD}</table><div class="foot"><span>lasvaskas · resumen de ventas Concepto C</span><span class="pgn"></span></div>`;
+    host.appendChild(pg); paginas.push(pg); return pg;
+  };
+  // cabe si el pie no se salió de la hoja
+  const cabe = (pg)=>{ const f = pg.querySelector('.foot'); return f.offsetTop + f.offsetHeight <= pg.clientHeight - 30; };
+  let pg = nuevaPagina(true);
+  data.ventas.forEach(v=>{
+    const tb = document.createElement('tbody');
+    tb.innerHTML = v.prendas.map((p,i)=> `<tr>${i===0 ? `<td rowspan="${v.prendas.length}" class="fe">${fmtDate2(v.fecha)}</td><td rowspan="${v.prendas.length}" class="cl">${esc(v.clienta)}</td>` : ''}<td>${esc(p.desc)}</td><td class="num">${esc(p.precio)}</td><td class="mp">${esc(p.pago)}</td></tr>`).join('');
+    pg.querySelector('table').appendChild(tb);
+    if(!cabe(pg) && pg.querySelectorAll('tbody').length>1){ tb.remove(); pg = nuevaPagina(false); pg.querySelector('table').appendChild(tb); }
+  });
+  const tot = [data.totales.ARS ? ccFmtMonto(data.totales.ARS,'ARS') : '', data.totales.USD ? ccFmtMonto(data.totales.USD,'USD') : ''].filter(Boolean).join(' + ') || '$0';
+  const orden = Object.keys(data.porMetodo).sort((a,b)=> a.localeCompare(b,'es'));
+  const filasMet = orden.map(k=> `<div class="m"><span>${esc(k.replace(/ \$$/,''))}</span><b>${esc(ccFmtMonto(data.porMetodo[k].monto, data.porMetodo[k].moneda))}</b></div>`)
+    .concat(data.deudaARS>0 || data.deudaUSD>0 ? [`<div class="m"><span>Queda debiendo</span><b>${esc([data.deudaARS>0?ccFmtMonto(data.deudaARS,'ARS'):'', data.deudaUSD>0?ccFmtMonto(data.deudaUSD,'USD'):''].filter(Boolean).join(' + '))}</b></div>`] : []).join('');
+  const cierre = document.createElement('div');
+  cierre.innerHTML = `<div class="tot"><span class="l">Total ventas</span><span class="v">${esc(tot)}</span></div>`
+    + (filasMet ? `<div class="mets"><div class="h">Métodos de pago</div>${filasMet}</div>` : '');
+  pg.insertBefore(cierre, pg.querySelector('.foot'));
+  if(!cabe(pg)){ cierre.remove(); pg = nuevaPagina(false); pg.querySelector('table').remove(); pg.insertBefore(cierre, pg.querySelector('.foot')); }
+  if(paginas.length>1) paginas.forEach((p,i)=>{ p.querySelector('.pgn').textContent = `página ${i+1} de ${paginas.length}`; });
+  return {host, paginas};
+}
+async function ventasCCPdf(){
+  if(currentUserRole==='limitado') return;
+  const m = ventaMonth, mesTxt = MESES[m.getMonth()].charAt(0).toUpperCase() + MESES[m.getMonth()].slice(1) + ' ' + m.getFullYear();
+  const data = ventasCCData(ventaSheetDocsRaw);
+  if(!data.ventas.length){ alert(`No hay ventas de CC (Concepto C) en ${mesTxt.toLowerCase()}.`); return; }
+  const btn = document.getElementById('venta-cc-btn');
+  btn.setAttribute('disabled','');
+  // la pestaña se abre ya (en el mismo toque) para que el navegador no la bloquee; después se le carga el PDF
+  let ventana = null; try{ ventana = window.open('', '_blank'); if(ventana) ventana.document.write('<p style="font-family:sans-serif;color:#777;padding:20px">Armando el PDF…</p>'); }catch(e){ ventana = null; }
+  let armado = null;
+  try{
+    const [JsPDF] = await Promise.all([cargarJsPDF(), document.fonts ? document.fonts.ready : null]);
+    if(typeof html2canvas!=='function') throw new Error('sin html2canvas');
+    armado = ventasCCPaginas(data, mesTxt);
+    const pdf = new JsPDF({unit:'pt', format:'a4', orientation:'portrait'});
+    const W = pdf.internal.pageSize.getWidth(), H = pdf.internal.pageSize.getHeight();
+    for(let i=0;i<armado.paginas.length;i++){
+      const canvas = await html2canvas(armado.paginas[i], {scale:2, backgroundColor:'#ffffff', width:794, height:1123, windowWidth:794});
+      if(i>0) pdf.addPage();
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, W, H);
+    }
+    const nombre = `ventas-CC-${m.getFullYear()}-${String(m.getMonth()+1).padStart(2,'0')}.pdf`;
+    const url = URL.createObjectURL(pdf.output('blob'));
+    if(ventana && !ventana.closed){ ventana.location.href = url; }
+    else { const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); }
+    setTimeout(()=>URL.revokeObjectURL(url), 120000);
+  }catch(e){
+    console.error(e); if(ventana && !ventana.closed) ventana.close();
+    alert('No se pudo generar el PDF. Revisá la conexión a internet e intentá de nuevo.');
+  }finally{
+    if(armado) armado.host.remove();
+    btn.removeAttribute('disabled');
+  }
 }
 async function exportarVentasExcel(){
   if(currentUserRole==='limitado') return;
