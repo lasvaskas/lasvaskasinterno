@@ -3898,7 +3898,7 @@ function ventasExportData(docs){
     (d.productos||[]).forEach((p,i)=>{
       const sinImporte = !!(d.esSaldoMovimiento || p.texto || p.puntoVenta==='CC'); // Salda c/c y CC (Concepto C): no cuentan ni prenda ni valor
       const f = {codigo:d.codigo||'', clienta:`${d.clienteNombre||''} ${d.clienteApellido||''}`.trim(), fecha:d.fecha, pv:d.puntoVenta||'',
-        prenda:p.desc||'', cant:null, valor:null, moneda:'', pago:(i===0 ? ventaPagoTexto(d) : ''), avios:null, telas:[], rnuevo:[], rarreglo:[]};
+        prenda:p.desc||'', cant:null, valor:null, moneda:'', pago:(i===0 ? ventaPagoTexto(d) : ''), avios:[], telas:[], rnuevo:[], rarreglo:[]};
       // CC (Concepto C): en el Excel sí va la cantidad y el valor de cada prenda, como en el remito (sin costos)
       if(sinImporte && !d.esSaldoMovimiento && !p.texto && p.puntoVenta==='CC'){
         f.cant = p.esArreglo ? null : (numDec(p.cant) || null);
@@ -3909,14 +3909,16 @@ function ventasExportData(docs){
         f.cant = p.esArreglo ? null : (numDec(p.cant) || null);
         f.valor = p.esArreglo ? (p.total||0) : (p.valorUnit||0);
         f.moneda = p.moneda==='USD' ? 'USD' : 'ARS';
-        const propios = (p.costos||[]).map(c=>({tipo:provNorm(c.tipo), cant:numDec(c.cant)||0, total:c.total||0}));
+        const propios = (p.costos||[]).map(c=>({tipo:provNorm(c.tipo), detalle:c.detalle||'', cant:numDec(c.cant)||0, total:c.total||0}));
         // Igual que al abrir los costos de una prenda: si nunca se guardaron, los avíos aparecen precargados ($5.000 por unidad)
         if(!p.costosInit && !p.esArreglo && !propios.some(c=>c.tipo==='Avíos')){ const cu = numDec(p.cant); if(cu>0) propios.unshift({tipo:'Avíos', cant:cu, total:cu*AVIOS_UNIT}); }
-        const costos = propios.concat(costosDeEgresos(d, i).map(c=>({tipo:c.tipo, cant:c.cant, total:c.total})));
+        const costos = propios.concat(costosDeEgresos(d, i).map(c=>({tipo:c.tipo, detalle:c.detalle||'', cant:c.cant, total:c.total})));
+        // cada costo en dos columnas: detalle ("Sin detalle" si no tiene) y valor total; Rufina arreglos solo cantidad
+        const lin = c=>({det: String(c.detalle||'').trim() || 'Sin detalle', val: Math.round(c.total)});
         costos.forEach(c=>{
-          if(c.tipo==='Avíos') f.avios = (f.avios||0) + Math.round(c.total);
-          else if(c.tipo==='Telas') f.telas.push(Math.round(c.total));
-          else if(c.tipo==='Rufina nuevo') f.rnuevo.push(Math.round(c.total));
+          if(c.tipo==='Avíos') f.avios.push(lin(c));
+          else if(c.tipo==='Telas') f.telas.push(lin(c));
+          else if(c.tipo==='Rufina nuevo') f.rnuevo.push(lin(c));
           else if(c.tipo==='Rufina arreglos') f.rarreglo.push(c.cant);
         });
       }
@@ -3924,30 +3926,34 @@ function ventasExportData(docs){
     });
   });
   const mx = k => filas.reduce((m,f)=>Math.max(m,f[k].length),0);
-  const nT = mx('telas'), nN = mx('rnuevo'), nA = mx('rarreglo');
-  const head = ['Código','Clienta','Fecha','Punto de venta','Prenda','Cantidad','Valor unitario','Moneda','Pago','Avíos']
-    .concat(Array.from({length:nT},(_,i)=>'Telas '+(i+1)), Array.from({length:nN},(_,i)=>'Rufina nuevo '+(i+1)), Array.from({length:nA},(_,i)=>'Rufina arreglos '+(i+1)));
-  const rows = filas.map(f=>[f.codigo,f.clienta,f.fecha,f.pv,f.prenda,f.cant,f.valor,f.moneda,f.pago,f.avios]
-    .concat(Array.from({length:nT},(_,i)=>f.telas[i]??null), Array.from({length:nN},(_,i)=>f.rnuevo[i]??null), Array.from({length:nA},(_,i)=>f.rarreglo[i]??null)));
+  const nV = mx('avios'), nT = mx('telas'), nN = mx('rnuevo'), nA = mx('rarreglo');
+  const pares = (n, nom, nomValor)=> Array.from({length:n},(_,i)=>[`${nom} ${i+1}`, `${nomValor} ${i+1}`]).flat();
+  const valores = (arr, n)=> Array.from({length:n},(_,i)=> arr[i] ? [arr[i].det, arr[i].val] : [null, null]).flat();
+  const head = ['Código','Clienta','Fecha','Punto de venta','Prenda','Cantidad','Valor unitario','Moneda','Pago']
+    .concat(pares(nV,'Avíos','Avíos valor'), pares(nT,'Tela','Tela valor'), pares(nN,'Rufina nuevo','Rufina nuevo valor'), Array.from({length:nA},(_,i)=>'Rufina arreglos '+(i+1)));
+  const rows = filas.map(f=>[f.codigo,f.clienta,f.fecha,f.pv,f.prenda,f.cant,f.valor,f.moneda,f.pago]
+    .concat(valores(f.avios,nV), valores(f.telas,nT), valores(f.rnuevo,nN), Array.from({length:nA},(_,i)=>f.rarreglo[i]??null)));
   return {head, rows};
 }
 function ventasExcelBuild(ExcelJS, data, nombreHoja){
   const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(nombreHoja);
   ws.addRow(data.head);
-  const colorDe = n => n==='Avíos' ? 'FFA08A55' : /^Telas/.test(n) ? 'FF6F8FB3' : /^Rufina nuevo/.test(n) ? 'FF7A4F9C' : /^Rufina arreglos/.test(n) ? 'FFB35C85' : 'FF3A352C';
+  const colorDe = n => /^Avíos/.test(n) ? 'FFA08A55' : /^Tela/.test(n) ? 'FF6F8FB3' : /^Rufina nuevo/.test(n) ? 'FF7A4F9C' : /^Rufina arreglos/.test(n) ? 'FFB35C85' : 'FF3A352C';
+  const esNumero = n => n==='Cantidad' || n==='Valor unitario' || / valor \d+$/.test(n) || /^Rufina arreglos \d+$/.test(n);
   const borde = {bottom:{style:'thin', color:{argb:'FFE3DDD0'}}};
   data.rows.forEach(r=>{
     const fecha = /^\d{4}-\d{2}-\d{2}$/.test(r[2]||'') ? new Date(Date.UTC(+r[2].slice(0,4), +r[2].slice(5,7)-1, +r[2].slice(8,10))) : (r[2]||'');
     const row = ws.addRow(r.map((v,i)=> i===2 ? fecha : (v===null||v===undefined ? null : v)));
     row.eachCell({includeEmpty:true}, c=>{ c.border = borde; });
     row.getCell(3).numFmt = 'dd/mm/yyyy';
-    for(let i=6;i<=data.head.length;i++) if(i!==8 && i!==9) row.getCell(i).numFmt = '#,##0.##';
+    data.head.forEach((n,i)=>{ if(esNumero(n)) row.getCell(i+1).numFmt = '#,##0.##'; });
   });
   const h = ws.getRow(1); h.height = 30;
   h.eachCell((c,i)=>{ c.font = {bold:true, color:{argb:'FFFFFFFF'}}; c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:colorDe(data.head[i-1])}}; c.alignment = {horizontal:'center', vertical:'middle', wrapText:true}; });
   const anchos = {'Código':8,'Clienta':22,'Fecha':12,'Punto de venta':18,'Prenda':28,'Cantidad':9,'Valor unitario':14,'Moneda':9,'Pago':38};
-  data.head.forEach((n,i)=>{ ws.getColumn(i+1).width = anchos[n]||14; });
-  // sin columnas ni filas fijas: el Excel abre como una planilla normal (Fede, 17/12)
+  data.head.forEach((n,i)=>{ ws.getColumn(i+1).width = anchos[n] || (/ valor \d+$/.test(n) || /^Rufina arreglos/.test(n) ? 13 : 22); });
+  // sin columnas ni filas fijas: el Excel abre como una planilla normal (Fede, 17/12); la vista "normal" se escribe explícita
+  ws.views = [{state:'normal', showGridLines:true, activeCell:'A1'}];
   ws.autoFilter = {from:{row:1,column:1}, to:{row:1,column:data.head.length}};
   return wb;
 }

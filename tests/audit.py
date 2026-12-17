@@ -690,19 +690,26 @@ with sync_playwright() as p:
       0})()""")
     ex=ev("ventasExportData(ventaSheetDocsRaw)")
     H=ex['head']; R=ex['rows']
-    ok('Exportar: columnas en orden y crecen según la prenda con más líneas', H==['Código','Clienta','Fecha','Punto de venta','Prenda','Cantidad','Valor unitario','Moneda','Pago','Avíos','Telas 1','Telas 2','Rufina nuevo 1','Rufina arreglos 1'])
+    C=lambda row,name: row[H.index(name)] if name in H else 'NO-COL'
+    ok('Exportar: columnas en orden, cada costo en dos columnas (detalle y valor) y crecen según la prenda con más líneas',
+       H==['Código','Clienta','Fecha','Punto de venta','Prenda','Cantidad','Valor unitario','Moneda','Pago','Avíos 1','Avíos valor 1','Tela 1','Tela valor 1','Tela 2','Tela valor 2','Rufina nuevo 1','Rufina nuevo valor 1','Rufina arreglos 1'])
     ok('Exportar: una fila por prenda (6 filas)', len(R)==6)
-    ok('Exportar: costos del vestido (avíos, 2 telas, rufina nuevo)', R[0][9]==5000 and R[0][10]==18000 and R[0][11]==7500 and R[0][12]==12000 and R[0][13] is None)
-    ok('Exportar: Pago una sola vez por venta (en su primera prenda)', 'Efectivo $50.000' in R[0][8] and 'Transf. BF $35.000' in R[0][8] and not R[1][8])
-    ok('Exportar: avíos se suman y arreglos de Rufina van por cantidad', R[1][9]==10000 and R[1][13]==3 and R[1][5]==2 and R[1][6]==30000)
-    ok('Exportar: CC (Concepto C) lleva cantidad, valor y moneda de la prenda (como el remito), sin costos', R[2][4]=='Camisa para Concepto C' and R[2][5] is not None and R[2][6] is not None and R[2][7] in ('ARS','USD') and R[2][9] is None)
-    ok('Exportar: Salda c/c incluido sin valor', R[3][3]=='Salda c/c' and R[3][6] is None and 'Efectivo $20.000' in R[3][8])
+    ok('Exportar: costos del vestido (avíos, 2 telas, rufina nuevo) con "Sin detalle" cuando no hay detalle',
+       C(R[0],'Avíos 1')=='Sin detalle' and C(R[0],'Avíos valor 1')==5000 and C(R[0],'Tela valor 1')==18000 and C(R[0],'Tela valor 2')==7500 and C(R[0],'Rufina nuevo valor 1')==12000 and C(R[0],'Tela 1')=='Sin detalle' and C(R[0],'Rufina arreglos 1') is None)
+    ok('Exportar: Pago una sola vez por venta (en su primera prenda)', 'Efectivo $50.000' in C(R[0],'Pago') and 'Transf. BF $35.000' in C(R[0],'Pago') and not C(R[1],'Pago'))
+    ok('Exportar: avíos con su valor y arreglos de Rufina por cantidad', C(R[1],'Avíos valor 1')==10000 and C(R[1],'Rufina arreglos 1')==3 and C(R[1],'Cantidad')==2 and C(R[1],'Valor unitario')==30000)
+    ok('Exportar: CC (Concepto C) lleva cantidad, valor y moneda de la prenda (como el remito), sin costos', C(R[2],'Prenda')=='Camisa para Concepto C' and C(R[2],'Cantidad') is not None and C(R[2],'Valor unitario') is not None and C(R[2],'Moneda') in ('ARS','USD') and C(R[2],'Avíos 1') is None and C(R[2],'Avíos valor 1') is None)
+    ok('Exportar: Salda c/c incluido sin valor', C(R[3],'Punto de venta')=='Salda c/c' and C(R[3],'Valor unitario') is None and 'Efectivo $20.000' in C(R[3],'Pago'))
     bl=[r for r in R if r[4]=='Blazer'][0]; ar=[r for r in R if r[4]=='Arreglo dobladillo'][0]
-    ok('Exportar: blazer en USD con su tela', bl[7]=='USD' and bl[6]==120 and bl[10]==11000 and bl[9]==5000)
-    ok('Exportar: arreglo cobrado no lleva avíos precargados', ar[9] is None)
-    ok('Exportar: arreglo sin cantidad y con el importe en valor unitario', ar[5] is None and ar[6]==8000 and ar[7]=='ARS')
-    r2=ev("ventasExportData([{id:'z',codigo:'1012',clienteNombre:'A',clienteApellido:'B',fecha:'2026-11-09',puntoVenta:'Belgrano',pagos:[],productos:[{desc:'Vestido',cant:'2',valorUnit:1000,total:2000,moneda:'ARS',costosInit:true,costos:[]},{desc:'Falda',cant:'2',valorUnit:1000,total:2000,moneda:'ARS'}]}])")['rows']
-    ok('Exportar: avíos precargados ($5.000 x unidad) solo si los costos nunca se guardaron', r2[0][9] is None and r2[1][9]==10000)
+    ok('Exportar: blazer en USD con su tela', C(bl,'Moneda')=='USD' and C(bl,'Valor unitario')==120 and C(bl,'Tela valor 1')==11000 and C(bl,'Avíos valor 1')==5000)
+    ok('Exportar: arreglo cobrado no lleva avíos precargados', C(ar,'Avíos 1') is None and C(ar,'Avíos valor 1') is None)
+    ok('Exportar: arreglo sin cantidad y con el importe en valor unitario', C(ar,'Cantidad') is None and C(ar,'Valor unitario')==8000 and C(ar,'Moneda')=='ARS')
+    ex2=ev("ventasExportData([{id:'z',codigo:'1012',clienteNombre:'A',clienteApellido:'B',fecha:'2026-11-09',puntoVenta:'Belgrano',pagos:[],productos:[{desc:'Vestido',cant:'2',valorUnit:1000,total:2000,moneda:'ARS',costosInit:true,costos:[]},{desc:'Falda',cant:'2',valorUnit:1000,total:2000,moneda:'ARS'}]}])")
+    H2=ex2['head']; r2=ex2['rows']
+    ok('Exportar: avíos precargados ($5.000 x unidad) solo si los costos nunca se guardaron', r2[0][H2.index('Avíos valor 1')] is None and r2[1][H2.index('Avíos valor 1')]==10000)
+    ex3=ev("ventasExportData([{id:'w',codigo:'1013',clienteNombre:'A',clienteApellido:'B',fecha:'2026-11-09',puntoVenta:'Belgrano',pagos:[],productos:[{desc:'Top',cant:'1',valorUnit:1000,total:1000,moneda:'ARS',costosInit:true,costos:[{tipo:'Avíos',detalle:'botones nácar',cant:1,valor:3000,total:3000},{tipo:'Avíos',detalle:'',cant:1,valor:2000,total:2000}]}]}])")
+    H3=ex3['head']; r3=ex3['rows'][0]
+    ok('Exportar: dos avíos → Avíos 1/valor 1 y Avíos 2/valor 2 con su detalle', r3[H3.index('Avíos 1')]=='botones nácar' and r3[H3.index('Avíos valor 1')]==3000 and r3[H3.index('Avíos 2')]=='Sin detalle' and r3[H3.index('Avíos valor 2')]==2000)
     ev("ventaSheetDocsRaw=[]; egresosAll=[]; renderSheetSeguro('venta'); 0")
 
     # ================= Medidas =================
