@@ -876,6 +876,51 @@ table.sheet-table tbody td.cli-cell .sheet-client-link{display:inline-block;line
 .export-btn .cf-m{display:none}
 body.role-limited .export-wrap{display:none}
 @media(max-width:700px){ .export-wrap{right:8px;gap:6px} #venta-cc-btn{width:auto;padding:0 9px;gap:4px} #venta-cc-btn .cf-m{display:inline;font-size:10.5px;font-weight:700} }
+
+/* ====== Costos de la prenda (dic 2026): líneas, Cant. | Unitario | Total ====== */
+#modal-costos .modal{max-width:600px;padding:22px 24px 24px}
+#modal-costos h2{margin-bottom:12px}
+#modal-costos .costo-head{display:flex;gap:10px;font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:#a39a8a;font-weight:500;padding:0 0 2px}
+#modal-costos .costo-head span,#modal-costos .costo-row>*{flex:none}
+#modal-costos .ch-tipo,#modal-costos .co-tipo-wrap{width:112px}
+#modal-costos .costo-head .ch-det,#modal-costos .costo-row .co-detalle-wrap{flex:1 1 auto;min-width:0}
+#modal-costos .ch-cant,#modal-costos .co-cant-wrap{width:40px;text-align:center}
+#modal-costos .ch-unit,#modal-costos .co-valor-wrap{width:78px;text-align:right}
+#modal-costos .ch-tot,#modal-costos .co-total-wrap{width:84px;text-align:right}
+#modal-costos .ch-x,#modal-costos .rm-row{width:16px}
+#modal-costos .costo-row{gap:10px;margin-bottom:4px;align-items:center}
+#modal-costos .costo-row input,#modal-costos .costo-row select{border:none;border-bottom:1px solid #ddd5c4;border-radius:0;background:transparent;padding:6px 2px 5px;font-size:13.5px;width:100%;color:#3a352c;transition:border-color .2s}
+#modal-costos .costo-row input:focus,#modal-costos .costo-row select:focus{outline:none;border-bottom-color:#a8823f}
+#modal-costos .costo-row input::placeholder{color:#c4bcad}
+#modal-costos .co-cant-wrap input{text-align:center;padding:6px 0 5px}
+#modal-costos .co-valor-wrap input,#modal-costos .co-total-wrap input{text-align:right}
+#modal-costos .co-total-wrap input{font-weight:600}
+#modal-costos .costo-row select{-webkit-appearance:none;appearance:none;cursor:pointer}
+#modal-costos .costo-row .rm-row{color:#b3aa98;font-size:13px;cursor:pointer;text-align:center}
+#modal-costos .costo-row-fijo input,#modal-costos .costo-row-fijo select{background:transparent;color:#958c7d;border-bottom-style:dotted}
+#modal-costos .add-row-btn{background:none;padding:4px 0;border-radius:0;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#8a6d2f;margin:6px 0 12px}
+#modal-costos .add-row-btn:hover{color:#3a352c}
+#modal-costos .costos-totals{font-size:12px;border-top:1px solid #efe9da;padding-top:10px}
+#modal-costos .estado-toggle-row{gap:18px;margin:12px 0 0}
+#modal-costos .estado-toggle{flex:none;padding:4px 0;border:none;border-bottom:1.5px solid transparent;border-radius:0;background:none;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:#958c7d;cursor:pointer}
+#modal-costos .estado-toggle.sel-falta{background:none;color:#a13f38;border-bottom-color:#c1685c}
+#modal-costos .estado-toggle.sel-completo{background:none;color:#4f7a4f;border-bottom-color:#7aa57a}
+#modal-costos .cl-save{display:flex;justify-content:flex-end;margin-top:8px}
+#modal-costos .cl-save .btn,#modal-costos .cl-save .btn:hover{background:none;color:#3a352c;padding:6px 0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;border-radius:0;border-bottom:1.5px solid #b8954f;width:auto;margin:0}
+#modal-costos .cl-save .btn:hover{color:#8a6d2f}
+@media(max-width:560px){
+  #modal-costos .modal{padding:20px 16px}
+  #modal-costos .costo-head{display:none}
+  #modal-costos .costo-row{display:grid;grid-template-columns:minmax(0,1fr) 42px 76px 84px 16px;grid-template-areas:"tipo tipo det det x" ". cant unit tot .";column-gap:8px;row-gap:0;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid #f3efe6}
+  #modal-costos .costo-row>*{width:auto!important}
+  #modal-costos .costo-row .co-tipo-wrap{grid-area:tipo}
+  #modal-costos .costo-row .co-detalle-wrap{grid-area:det}
+  #modal-costos .costo-row .co-cant-wrap{grid-area:cant}
+  #modal-costos .costo-row .co-valor-wrap{grid-area:unit}
+  #modal-costos .costo-row .co-total-wrap{grid-area:tot}
+  #modal-costos .costo-row .rm-row{grid-area:x}
+}
+@supports (-webkit-touch-callout:none){ #modal-costos .costo-row input,#modal-costos .costo-row select{font-size:16px} }
 </style>
 </head>
 <body>
@@ -1110,8 +1155,9 @@ body.role-limited .export-wrap{display:none}
     <input type="hidden" id="costos-cliente-id">
     <input type="hidden" id="costos-producto-index">
     <input type="hidden" id="costos-estado" value="">
+    <div class="costo-head"><span class="ch-tipo">Tipo</span><span class="ch-det">Detalle</span><span class="ch-cant">Cant.</span><span class="ch-unit">Unitario</span><span class="ch-tot">Total</span><span class="ch-x"></span></div>
     <div id="costos-container"></div>
-    <div class="add-row-btn" onclick="addCostoRow()"><i class="fa-solid fa-plus"></i> Agregar línea</div>
+    <div class="add-row-btn" onclick="addCostoRow()">+ Agregar línea</div>
     <div class="costos-totals">
       <div>Total costos: <b id="costos-total-costos">$0</b></div>
       <div>Total arreglos: <b id="costos-total-arreglos">0</b></div>
@@ -1120,7 +1166,7 @@ body.role-limited .export-wrap{display:none}
       <div class="estado-toggle" id="estado-btn-falta" onclick="setCostosEstado('falta')">Falta</div>
       <div class="estado-toggle" id="estado-btn-completo" onclick="setCostosEstado('completo')">Completo</div>
     </div>
-    <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="saveCostos()">Guardar costos</button>
+    <div class="cl-save"><button class="btn btn-primary" onclick="saveCostos()">Guardar</button></div>
   </div>
 </div>
 
@@ -3408,21 +3454,33 @@ function addCostoRow(c){
     </select></div>
     <div class="field co-detalle-wrap"><input class="co-detalle" placeholder="Detalle" value="${esc(c.detalle||'')}"></div>
     <div class="field co-cant-wrap"><input class="co-cant" placeholder="Cant." inputmode="decimal" value="${esc(String(c.cant||'').replace('.',','))}"></div>
-    <div class="field co-valor-wrap co-valor-field"><input class="co-valor" placeholder="$" value="${fmtMoney(c.valor)}"></div>
+    <div class="field co-valor-wrap co-valor-field"><input class="co-valor" placeholder="Unit." inputmode="numeric" value="${fmtMoney(c.valor)}"></div>
+    <div class="field co-total-wrap co-valor-field"><input class="co-total" placeholder="Total" inputmode="numeric" value="${fmtMoney(c.total!=null && c.tipo!=='Rufina arreglos' ? c.total : (numDec(c.cant)||0)*(c.valor||0))}"></div>
     <div class="rm-row">✕</div>`;
   cont.appendChild(row);
   const tipoSel=row.querySelector('.co-tipo'), cantInput=row.querySelector('.co-cant'),
-        valorInput=row.querySelector('.co-valor'), valorField=row.querySelector('.co-valor-field');
-  attachMoneyInput(valorInput); // valor siempre en pesos, formateado con separador de miles (no decimal)
+        valorInput=row.querySelector('.co-valor'), totalInput=row.querySelector('.co-total');
+  attachMoneyInput(valorInput); attachMoneyInput(totalInput); // valores siempre en pesos, con separador de miles (no decimal)
+  // La cuenta se hace por la columna que se llenó: cant × unitario → total, o total ÷ cant → unitario.
+  if(c.total!=null && c.valor!=null && Math.round((numDec(c.cant)||0)*(c.valor||0))!==Math.round(c.total)) row.dataset.ultimo = 'total';
+  const calcTotal = ()=>{ const ca = numDec(cantInput.value)||0, u = num(valorInput.value)||0; totalInput.value = (ca && u) ? fmtMoney(Math.round(ca*u)) : (u ? '' : totalInput.value); };
+  const calcUnit = ()=>{ const ca = numDec(cantInput.value)||0, t = num(totalInput.value)||0; valorInput.value = (ca && t) ? fmtMoney(Math.round(t/ca)) : (t ? '' : valorInput.value); };
   function recalc(){
-    valorField.style.display = tipoSel.value==='Rufina arreglos'? 'none' : '';
+    row.querySelectorAll('.co-valor-field').forEach(f=>{ f.style.visibility = tipoSel.value==='Rufina arreglos'? 'hidden' : ''; });
     recalcCostosTotals();
   }
   tipoSel.addEventListener('change', recalc);
-  cantInput.addEventListener('input', recalcCostosTotals);
-  valorInput.addEventListener('input', recalcCostosTotals);
+  cantInput.addEventListener('input', ()=>{ if(row.dataset.ultimo==='total') calcUnit(); else calcTotal(); recalcCostosTotals(); });
+  valorInput.addEventListener('input', ()=>{ row.dataset.ultimo = 'unit'; calcTotal(); recalcCostosTotals(); });
+  totalInput.addEventListener('input', ()=>{ row.dataset.ultimo = 'total'; calcUnit(); recalcCostosTotals(); });
   row.querySelector('.rm-row').addEventListener('click', ()=>{ row.remove(); recalcCostosTotals(); });
   recalc();
+}
+// Total de una línea de costos: si lo último que se escribió fue el total, vale ese; si no, cant × unitario.
+function costoFilaTotal(row, cant){
+  const t = row.querySelector('.co-total'), valor = num(row.querySelector('.co-valor').value)||0;
+  if(t && row.dataset.ultimo==='total') return num(t.value)||0;
+  return Math.round(cant*valor);
 }
 function recalcCostosTotals(){
   let totalCostos=0, totalArreglos=costosFijosArreglos;
@@ -3431,7 +3489,7 @@ function recalcCostosTotals(){
     // Cantidad admite decimales (ej: 2,5 metros de tela); el valor en pesos es siempre entero.
     const cant = numDec(row.querySelector('.co-cant').value)||0;
     if(tipo==='Rufina arreglos'){ totalArreglos += cant; }
-    else { const valor = num(row.querySelector('.co-valor').value)||0; totalCostos += cant*valor; }
+    else totalCostos += costoFilaTotal(row, cant);
   });
   totalCostos += costosFijosTotal; // costos que vienen de Egresos
   document.getElementById('costos-total-costos').textContent = fmtARS(totalCostos);
@@ -3481,7 +3539,7 @@ function addCostoFijoRow(c){
     <div class="field co-tipo-wrap"><select class="co-tipo" disabled><option>${esc(c.tipo)}</option></select></div>
     <div class="field co-detalle-wrap"><input class="co-detalle" readonly placeholder="Detalle" value="${esc(c.detalle||'')}"></div>
     <div class="field co-cant-wrap"><input class="co-cant" readonly value="${esc(String(c.cant).replace('.',','))}"></div>
-    ${arr? '' : `<div class="field co-valor-wrap co-valor-field"><input class="co-valor" readonly value="${fmtMoney(c.valor)}"></div>`}
+    ${arr? '<div class="field co-valor-wrap" style="visibility:hidden"></div><div class="field co-total-wrap" style="visibility:hidden"></div>' : `<div class="field co-valor-wrap co-valor-field"><input class="co-valor" readonly value="${fmtMoney(c.valor)}"></div><div class="field co-total-wrap co-valor-field"><input class="co-total" readonly value="${fmtMoney(c.total)}"></div>`}
     <div class="rm-row" style="visibility:hidden">✕</div>`;
   document.getElementById('costos-container').appendChild(row);
 }
@@ -3524,7 +3582,7 @@ function saveCostos(){
     const cant = numDec(row.querySelector('.co-cant').value)||0;
     if(!cant) return;
     if(tipo==='Rufina arreglos'){ costos.push({tipo, detalle, cant, valor:0, total:cant}); }
-    else { const valor = num(row.querySelector('.co-valor').value)||0; costos.push({tipo, detalle, cant, valor, total:cant*valor}); }
+    else { const valor = num(row.querySelector('.co-valor').value)||0; costos.push({tipo, detalle, cant, valor, total:costoFilaTotal(row, cant)}); }
   });
   const ventaRef = db.collection('clientas').doc(clienteId).collection('documentos').doc(ventaId);
 
@@ -3914,7 +3972,7 @@ function ventasExportData(docs){
         if(!p.costosInit && !p.esArreglo && !propios.some(c=>c.tipo==='Avíos')){ const cu = numDec(p.cant); if(cu>0) propios.unshift({tipo:'Avíos', cant:cu, total:cu*AVIOS_UNIT}); }
         const costos = propios.concat(costosDeEgresos(d, i).map(c=>({tipo:c.tipo, detalle:c.detalle||'', cant:c.cant, total:c.total})));
         // cada costo en dos columnas: detalle ("Sin detalle" si no tiene) y valor total; Rufina arreglos solo cantidad
-        const lin = c=>({det: String(c.detalle||'').trim() || 'Sin detalle', val: Math.round(c.total)});
+        const lin = c=>({det: String(c.detalle||'').trim() || 'Sin detalle', cant: numDec(c.cant)||null, val: Math.round(c.total)});
         costos.forEach(c=>{
           if(c.tipo==='Avíos') f.avios.push(lin(c));
           else if(c.tipo==='Telas') f.telas.push(lin(c));
@@ -3927,31 +3985,37 @@ function ventasExportData(docs){
   });
   const mx = k => filas.reduce((m,f)=>Math.max(m,f[k].length),0);
   const nV = mx('avios'), nT = mx('telas'), nN = mx('rnuevo'), nA = mx('rarreglo');
-  const pares = (n, nom, nomValor)=> Array.from({length:n},(_,i)=>[`${nom} ${i+1}`, `${nomValor} ${i+1}`]).flat();
-  const valores = (arr, n)=> Array.from({length:n},(_,i)=> arr[i] ? [arr[i].det, arr[i].val] : [null, null]).flat();
-  const head = ['Código','Clienta','Fecha','Punto de venta','Prenda','Cantidad','Valor unitario','Moneda','Pago']
-    .concat(pares(nV,'Avíos','Avíos valor'), pares(nT,'Tela','Tela valor'), pares(nN,'Rufina nuevo','Rufina nuevo valor'), Array.from({length:nA},(_,i)=>'Rufina arreglos '+(i+1)));
+  // cada costo en tres columnas cortas: "Avío 1" (detalle) | "Cant" | "Valor" (total de la línea); Rufina arreglos: una columna por arreglo (cantidad)
+  const base = ['Código','Clienta','Fecha','Punto de venta','Prenda','Cantidad','Valor unitario','Moneda','Pago'];
+  const tipos = base.map(()=>'');
+  const head = base.slice();
+  const grupo = (n, nom, g)=>{ for(let i=0;i<n;i++){ head.push(`${nom} ${i+1}`,'Cant','Valor'); tipos.push(g+':det', g+':cant', g+':val'); } };
+  grupo(nV,'Avío','avios'); grupo(nT,'Tela','tela'); grupo(nN,'Rufi nuevo','rnuevo');
+  for(let i=0;i<nA;i++){ head.push('Rufina arreglos '+(i+1)); tipos.push('rarreglo:cant'); }
+  const valores = (arr, n)=> Array.from({length:n},(_,i)=> arr[i] ? [arr[i].det, arr[i].cant, arr[i].val] : [null, null, null]).flat();
   const rows = filas.map(f=>[f.codigo,f.clienta,f.fecha,f.pv,f.prenda,f.cant,f.valor,f.moneda,f.pago]
     .concat(valores(f.avios,nV), valores(f.telas,nT), valores(f.rnuevo,nN), Array.from({length:nA},(_,i)=>f.rarreglo[i]??null)));
-  return {head, rows};
+  return {head, rows, tipos};
 }
 function ventasExcelBuild(ExcelJS, data, nombreHoja){
   const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(nombreHoja);
   ws.addRow(data.head);
-  const colorDe = n => /^Avíos/.test(n) ? 'FFA08A55' : /^Tela/.test(n) ? 'FF6F8FB3' : /^Rufina nuevo/.test(n) ? 'FF7A4F9C' : /^Rufina arreglos/.test(n) ? 'FFB35C85' : 'FF3A352C';
-  const esNumero = n => n==='Cantidad' || n==='Valor unitario' || / valor \d+$/.test(n) || /^Rufina arreglos \d+$/.test(n);
+  const tipos = data.tipos || data.head.map(()=>'');
+  const COLOR = {avios:'FFA08A55', tela:'FF6F8FB3', rnuevo:'FF7A4F9C', rarreglo:'FFB35C85'};
+  const colorDe = i => COLOR[(tipos[i]||'').split(':')[0]] || 'FF3A352C';
+  const esNumero = i => data.head[i]==='Cantidad' || data.head[i]==='Valor unitario' || /:(cant|val)$/.test(tipos[i]||'');
   const borde = {bottom:{style:'thin', color:{argb:'FFE3DDD0'}}};
   data.rows.forEach(r=>{
     const fecha = /^\d{4}-\d{2}-\d{2}$/.test(r[2]||'') ? new Date(Date.UTC(+r[2].slice(0,4), +r[2].slice(5,7)-1, +r[2].slice(8,10))) : (r[2]||'');
     const row = ws.addRow(r.map((v,i)=> i===2 ? fecha : (v===null||v===undefined ? null : v)));
     row.eachCell({includeEmpty:true}, c=>{ c.border = borde; });
     row.getCell(3).numFmt = 'dd/mm/yyyy';
-    data.head.forEach((n,i)=>{ if(esNumero(n)) row.getCell(i+1).numFmt = '#,##0.##'; });
+    data.head.forEach((n,i)=>{ if(esNumero(i)) row.getCell(i+1).numFmt = '#,##0.##'; });
   });
   const h = ws.getRow(1); h.height = 30;
-  h.eachCell((c,i)=>{ c.font = {bold:true, color:{argb:'FFFFFFFF'}}; c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:colorDe(data.head[i-1])}}; c.alignment = {horizontal:'center', vertical:'middle', wrapText:true}; });
+  h.eachCell((c,i)=>{ c.font = {bold:true, color:{argb:'FFFFFFFF'}}; c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:colorDe(i-1)}}; c.alignment = {horizontal:'center', vertical:'middle', wrapText:true}; });
   const anchos = {'Código':8,'Clienta':22,'Fecha':12,'Punto de venta':18,'Prenda':28,'Cantidad':9,'Valor unitario':14,'Moneda':9,'Pago':38};
-  data.head.forEach((n,i)=>{ ws.getColumn(i+1).width = anchos[n] || (/ valor \d+$/.test(n) || /^Rufina arreglos/.test(n) ? 13 : 22); });
+  data.head.forEach((n,i)=>{ const t = tipos[i]||''; ws.getColumn(i+1).width = t ? (/:det$/.test(t) ? 20 : /:cant$/.test(t) ? 7 : 11) : (anchos[n]||14); });
   // sin columnas ni filas fijas: el Excel abre como una planilla normal (Fede, 17/12); la vista "normal" se escribe explícita
   ws.views = [{state:'normal', showGridLines:true, activeCell:'A1'}];
   ws.autoFilter = {from:{row:1,column:1}, to:{row:1,column:data.head.length}};
