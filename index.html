@@ -590,8 +590,8 @@ body.role-admin .doctype-btns button.pago{display:block}
 #modal-egreso .eg-line.abierta{border:1px solid #e6d6b4;border-radius:12px;padding:10px 14px 12px;margin:8px 0;box-shadow:0 2px 10px rgba(138,109,47,.07);background:#fff}
 #modal-egreso .eg-line.abierta .eg-res{display:none}
 #modal-egreso .eg-line.abierta .eg-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:nowrap}
-#modal-egreso .eg-line.abierta .eg-body{display:grid;grid-template-columns:minmax(150px,260px) 64px 110px;gap:18px;align-items:end;justify-content:start}
-#modal-egreso .eg-line.abierta .eg-body:has(.eg-tp:not(.hidden)){grid-template-columns:minmax(150px,260px) auto 56px 110px}
+#modal-egreso .eg-line.abierta .eg-body{display:grid;grid-template-columns:minmax(150px,260px) 64px 100px 100px;gap:18px;align-items:end;justify-content:start}
+#modal-egreso .eg-line.abierta .eg-body:has(.eg-tp:not(.hidden)){grid-template-columns:minmax(150px,260px) auto 56px 100px 100px}
 #modal-egreso .eg-line.abierta .eg-stat:not(:empty){display:block;margin:6px 0 0}
 #modal-egreso .eg-line .field{margin:0;min-width:0;display:flex;flex-direction:column}
 #modal-egreso .eg-line input,#modal-egreso .eg-line select{height:28px;border:none;border-bottom:1px solid #c9a96a;border-radius:0;background:transparent;padding:2px 0;font-size:14px;color:#3a352c;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
@@ -605,8 +605,10 @@ body.role-admin .doctype-btns button.pago{display:block}
 #modal-egreso .eg-head .eg-sub{flex:0 0 auto;font-size:14px}
 #modal-egreso .eg-head .rm-row{flex:0 0 18px;color:#c9b8b0;font-size:13px;cursor:pointer;text-align:center}
 #modal-egreso .eg-c input{text-align:center}
-#modal-egreso .eg-v input{text-align:right}
+#modal-egreso .eg-v input,#modal-egreso .eg-t input{text-align:right}
 #modal-egreso .eg-tp{flex:none}
+#modal-egreso .eg-t input{font-weight:600}
+#modal-egreso .eg-line.abierta .eg-head .eg-sub{display:none}
 #modal-egreso .eg-sw{background:none;border:none;padding:0;height:28px;width:auto;gap:12px;font-size:13px;display:flex;align-items:center}
 #modal-egreso .eg-sw::before{display:none}
 #modal-egreso .eg-sw span{flex:none;line-height:24px;color:#a39883;border-bottom:2px solid transparent}
@@ -636,8 +638,8 @@ body.role-admin .doctype-btns button.pago{display:block}
   #modal-egreso .eg-head .eg-cod{flex:0 0 52px}
   #modal-egreso .eg-head .eg-cli{flex:1 1 0}
   #modal-egreso .eg-head .eg-pren{order:5;flex:1 1 100%}
-  #modal-egreso .eg-line.abierta .eg-body,#modal-egreso .eg-line.abierta .eg-body:has(.eg-tp:not(.hidden)){grid-template-columns:minmax(0,1fr) 46px 86px;gap:10px;justify-content:stretch;grid-template-areas:"de ca va" "tp tp tp"}
-  #modal-egreso .eg-det{grid-area:de}#modal-egreso .eg-c{grid-area:ca}#modal-egreso .eg-v{grid-area:va}#modal-egreso .eg-tp{grid-area:tp}
+  #modal-egreso .eg-line.abierta .eg-body,#modal-egreso .eg-line.abierta .eg-body:has(.eg-tp:not(.hidden)){grid-template-columns:46px minmax(0,1fr) minmax(0,1fr);gap:8px 10px;justify-content:stretch;grid-template-areas:"de de de" "ca va to" "tp tp tp"}
+  #modal-egreso .eg-det{grid-area:de}#modal-egreso .eg-c{grid-area:ca}#modal-egreso .eg-v{grid-area:va}#modal-egreso .eg-t{grid-area:to}#modal-egreso .eg-tp{grid-area:tp}
   #modal-egreso .eg-otro{grid-template-columns:minmax(0,1fr) 72px 86px 16px;gap:8px}
   #modal-egreso .eg-pago-row{gap:16px}
   #modal-egreso .eg-sticky{gap:12px;margin:12px -16px 0;padding:12px 16px}
@@ -656,8 +658,8 @@ body.role-admin .doctype-btns button.pago{display:block}
   #modal-egreso .eg-line.abierta .eg-det{order:4;flex:0 1 180px}
   #modal-egreso .eg-line.abierta .eg-tp{order:5;flex:0 0 auto}
   #modal-egreso .eg-line.abierta .eg-c{order:6;flex:0 0 40px}
-  #modal-egreso .eg-line.abierta .eg-v{order:7;flex:0 0 80px}
-  #modal-egreso .eg-line.abierta .eg-sub{order:8;flex:0 0 auto;min-width:84px;margin-left:4px;font-size:13.5px}
+  #modal-egreso .eg-line.abierta .eg-v{order:7;flex:0 0 76px}
+  #modal-egreso .eg-line.abierta .eg-t{order:8;flex:0 0 84px}
   #modal-egreso .eg-line.abierta .rm-row{order:9;margin-left:auto}
   #modal-egreso .eg-line.abierta .eg-stat{order:10}
   #modal-egreso .eg-line.abierta:has(.eg-stat:not(:empty)){flex-wrap:wrap}
@@ -3530,7 +3532,7 @@ function costosDeEgresos(d, i){
       if(l.ventaId!==d.id || egresoLineaApuntaA(l, productos)!==i) return;
       const tipo = provNorm(l.proveedor), cant = numDec(l.cant)||0, valor = l.valor||0;
       // Rufina arreglos: solo cuenta la cantidad (los arreglos se cuentan por unidad), no el valor
-      out.push({tipo, detalle:l.detalle||'', cant, valor, total: tipo==='Rufina arreglos' ? 0 : Math.round(cant*valor), egresoId:e.id, egresoFecha:e.fecha||''});
+      out.push({tipo, detalle:l.detalle||'', cant, valor, total: tipo==='Rufina arreglos' ? 0 : egLineaSubtotal(l), egresoId:e.id, egresoFecha:e.fecha||''});
     });
   });
   return out;
@@ -4306,7 +4308,8 @@ function listenEgresos(){
     if(b && !document.getElementById('screen-egresos-sheet').classList.contains('hidden')) b.innerHTML = '<tr><td colspan="12" class="sheet-empty">Error al cargar. Revisá la consola.</td></tr>';
   });
 }
-function egLineaSubtotal(l){ return Math.round((numDec(l.cant)||0)*(l.valor||0)); }
+// si la línea se cargó por total (l.total), vale ese total; si no, cant × unitario
+function egLineaSubtotal(l){ return l.total!=null && l.total!=='' ? Math.round(l.total) : Math.round((numDec(l.cant)||0)*(l.valor||0)); }
 function egOtroMonto(o){ const v = Math.round(o.valor||0); return o.signo==='resta' ? -v : v; }
 function egTotal(e){ return (e.lineas||[]).reduce((t,l)=>t+egLineaSubtotal(l),0) + (e.otros||[]).reduce((t,o)=>t+egOtroMonto(o),0); }
 function syncEgresosMonth(){
@@ -4451,10 +4454,25 @@ async function buscarVentaPorCodigo(cod){
   return v;
 }
 function egRow(el){ return el.closest('.eg-line'); }
+// completa el unitario o el total (el que no se escribió) con la cantidad, y devuelve el total de la línea
+function egSyncLinea(r){
+  const cant = numDec(r.querySelector('.eg-cant').value)||0, u = r.querySelector('.eg-valor'), t = r.querySelector('.eg-total');
+  if(!t) return Math.round(cant*(num(u.value)||0));
+  if(r.dataset.ultimo==='total'){
+    if(t.value.trim()==='') return 0;
+    const tv = num(t.value);
+    if(cant>0){ const uv = Math.round(tv/cant); u.value = uv ? fmtMoney(uv) : '0'; }
+    return tv;
+  }
+  if(u.value.trim()===''){ t.value = ''; return 0; }
+  const sub = Math.round(cant*num(u.value));
+  t.value = cant>0 ? (sub ? fmtMoney(sub) : '0') : '';
+  return sub;
+}
 function recalcEgresoTotal(){
   let t = 0;
   document.querySelectorAll('#eg-lineas .eg-line').forEach(r=>{
-    const sub = Math.round((numDec(r.querySelector('.eg-cant').value)||0)*(num(r.querySelector('.eg-valor').value)||0));
+    const sub = egSyncLinea(r);
     r.querySelector('.eg-sub b').textContent = fmtARS(sub);
     if(!r.classList.contains('abierta')) egResumen(r);
     t += sub;
@@ -4598,7 +4616,8 @@ function addEgresoLinea(l){
       <div class="field eg-det"><label>Detalle</label><input class="eg-detalle" placeholder="Detalle" value="${esc(l.detalle||'')}"></div>
       <div class="field eg-tp"><label>Tipo</label><select class="eg-tipo"></select><div class="eg-sw n" title="N = Nuevo · A = Arreglo"><span title="Nuevo">N</span><span title="Arreglo">A</span></div></div>
       <div class="field eg-c"><label>Cant.</label><input class="eg-cant" placeholder="Cant." inputmode="decimal" value="${esc(String(l.cant==null?'':l.cant).replace('.',','))}"></div>
-      <div class="field eg-v"><label>Valor</label><input class="eg-valor" placeholder="Valor $" inputmode="numeric" value="${l.valor===0 ? '0' : fmtMoney(l.valor)}"></div>
+      <div class="field eg-v"><label>Unitario</label><input class="eg-valor" placeholder="Unit. $" inputmode="numeric" value="${l.valor===0 ? '0' : fmtMoney(l.valor)}"></div>
+      <div class="field eg-t"><label>Total</label><input class="eg-total" placeholder="Total $" inputmode="numeric" value="${l.total!=null && l.total!=='' ? (Number(l.total)===0 ? '0' : fmtMoney(l.total)) : (l.valor!=null && l.valor!=='' && l.cant ? (egLineaSubtotal(l)===0 ? '0' : fmtMoney(egLineaSubtotal(l))) : '')}"></div>
     </div>
     <div class="eg-stat"></div>`;
   document.getElementById('eg-lineas').appendChild(row);
@@ -4609,14 +4628,17 @@ function addEgresoLinea(l){
   egAplicarTipo(row,false);
   if(l.cant==null || l.cant==='') egCantRufina(row);
   if(l.codigo) row.querySelector('.eg-clienta').tabIndex = -1;
-  attachMoneyInput(row.querySelector('.eg-valor'));
+  attachMoneyInput(row.querySelector('.eg-valor')); attachMoneyInput(row.querySelector('.eg-total'));
+  // unitario o total: se calcula el otro con la cantidad; manda el último que se escribió
+  row.dataset.ultimo = (l.total!=null && l.total!=='') ? 'total' : 'unit';
   const cod = row.querySelector('.eg-codigo');
   let t = null;
   cod.addEventListener('input', ()=>{ clearTimeout(t); row.querySelector('.eg-clienta').tabIndex = cod.value.trim() ? -1 : 0; t = setTimeout(()=>resolverCodigoEgreso(row), 350); });
   cod.addEventListener('keydown', e=>{ if(e.key==='Tab' && !e.shiftKey) row._tabbed = true; });
   cod.addEventListener('blur', ()=>{ clearTimeout(t); resolverCodigoEgreso(row); });
   row.querySelector('.eg-cant').addEventListener('input', e=>{ e.target.dataset.auto=''; recalcEgresoTotal(); });
-  row.querySelector('.eg-valor').addEventListener('input', recalcEgresoTotal);
+  row.querySelector('.eg-valor').addEventListener('input', ()=>{ row.dataset.ultimo='unit'; recalcEgresoTotal(); });
+  row.querySelector('.eg-total').addEventListener('input', ()=>{ row.dataset.ultimo='total'; recalcEgresoTotal(); });
   row.querySelector('.rm-row').addEventListener('click', ()=>{
     if(document.querySelectorAll('#eg-lineas .eg-line').length<=1) return; // siempre queda al menos una línea
     const eraAbierta = row.classList.contains('abierta');
@@ -4770,16 +4792,19 @@ async function saveEgreso(){
       const cantEl = r.querySelector('.eg-cant');
       const cant = numDec(cantEl.value)||0;
       const cantSolaPrecargada = cantEl.dataset.auto==='1';
+      egSyncLinea(r);
       const valorTxt = r.querySelector('.eg-valor').value.trim(); // vacío = falta completar; "0" = vale 0
+      const totalTxt = r.querySelector('.eg-total').value.trim();
       const valor = num(valorTxt)||0;
       const clienta = r.querySelector('.eg-clienta').value.trim();
       if(!codigo && !clienta && !prenda && (!cant || cantSolaPrecargada) && !valorTxt && !r.querySelector('.eg-detalle').value.trim()) continue; // línea vacía (el proveedor siempre viene elegido)
       if(codigo && !ventaId){ egAbrir(r); alert(`El código ${codigo} no corresponde a ninguna venta. Corregilo o dejalo vacío para escribir la clienta a mano.`); return; }
       if(!proveedor){ egAbrir(r); alert('Elegí el proveedor en cada línea.'); return; }
       if(!(cant>0)){ egAbrir(r); alert('Completá la cantidad en cada línea.'); return; }
-      if(!valorTxt){ egAbrir(r); alert('Completá el precio unitario en cada línea (si es gratis, poné 0).'); return; }
+      if(!valorTxt && !totalTxt){ egAbrir(r); alert('Completá el unitario o el total en cada línea (si es gratis, poné 0).'); return; }
       const detalle = r.querySelector('.eg-detalle').value.trim();
       const lin = {codigo, clienta, prenda, proveedor, detalle, cant, valor};
+      if(r.dataset.ultimo==='total' && totalTxt) lin.total = num(totalTxt); // cargado por total: se guarda exacto
       if(ventaId){ lin.ventaId = ventaId; lin.clienteId = clienteId; lin.prendaIdx = parseInt(sel.value,10); }
       lineas.push(lin);
     }
