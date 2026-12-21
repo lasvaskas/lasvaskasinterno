@@ -4034,7 +4034,8 @@ function ventasExcelBuild(ExcelJS, data, nombreHoja){
     const row = ws.addRow(r.map((v,i)=> i===2 ? fecha : (v===null||v===undefined ? null : v)));
     row.eachCell({includeEmpty:true}, c=>{ c.border = borde; });
     row.getCell(3).numFmt = 'dd/mm/yyyy';
-    data.head.forEach((n,i)=>{ if(esNumero(i)) row.getCell(i+1).numFmt = '#,##0.##'; });
+    // enteros sin decimales (con '#,##0.##' Excel dejaba una coma al final: "5.000,"); con decimales, hasta 2
+    data.head.forEach((n,i)=>{ if(esNumero(i)){ const c = row.getCell(i+1), v = c.value; c.numFmt = (typeof v==='number' && !Number.isInteger(v)) ? '#,##0.0#' : '#,##0'; } });
   });
   const h = ws.getRow(1); h.height = 30;
   h.eachCell((c,i)=>{ c.font = {bold:true, color:{argb:'FFFFFFFF'}}; c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:colorDe(i-1)}}; c.alignment = {horizontal:'center', vertical:'middle', wrapText:true}; });
