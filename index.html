@@ -1095,6 +1095,9 @@ body.role-limited .export-wrap{display:none}
     <button class="icon-btn" onclick="shiftMonth('egresos',-1)"><i class="fa-solid fa-chevron-left"></i></button>
     <div id="egresos-month-label" class="sheet-month-label"></div>
     <button class="icon-btn" onclick="shiftMonth('egresos',1)"><i class="fa-solid fa-chevron-right"></i></button>
+    <div class="export-wrap">
+      <button class="export-btn" id="egreso-export-btn" title="Exportar a Excel todo Telas/Arreg. del mes" onclick="exportarEgresosExcel()"><i class="fa-solid fa-file-excel"></i><span class="cf-t">Exportar Excel</span></button>
+    </div>
   </div>
   <div class="sheet-wrap">
     <table class="sheet-table" id="egresos-table">
@@ -4045,6 +4048,83 @@ function ventasExcelBuild(ExcelJS, data, nombreHoja){
   ws.views = [{state:'normal', showGridLines:true, activeCell:'A1'}];
   ws.autoFilter = {from:{row:1,column:1}, to:{row:1,column:data.head.length}};
   return wb;
+}
+/* =================== Excel de Telas/Arreglos ===================
+   Todo el mes que se está viendo (sin importar los filtros), una fila por línea: fecha, estado, pago y medio repetidos en cada una
+   para poder filtrar y sumar. Los "otros" (descuentos, impuestos…) van en su fila con su signo. Abajo, totales por proveedor y general. */
+const EGX_HEAD = ['Fecha','Código','Clienta','Prenda','Punto de venta','Detalle','Proveedor','Cant.','Unitario','Total','Estado','Fecha de pago','Medio'];
+async function egresosExcelData(regs){
+  // punto de venta de la prenda: de la venta a la que apunta la línea (si no está cargada en pantalla, se lee una vez)
+  const ventas = {}; ventaSheetDocsRaw.forEach(d=>{ ventas[d.id] = d; });
+  const faltan = [...new Set(regs.flatMap(e=>(e.lineas||[]).map(l=>l.ventaId)).filter(id=> id && !ventas[id]))];
+  await Promise.all(faltan.map(id=> db.collection('ventas').doc(id).get().then(sn=>{ if(sn.exists) ventas[id] = {id, ...sn.data()}; }).catch(()=>{})));
+  const pvDe = l=>{ const v = l.ventaId && ventas[l.ventaId]; if(!v) return ''; const p = (v.productos||[])[l.prendaIdx]; return (p && p.puntoVenta) || v.puntoVenta || ''; };
+  const rows = [], kinds = [], tot = {};
+  regs.forEach(e=>{
+    const comun = {fecha:e.fecha||'', estado: e.estado==='pagado' ? 'Pagado' : 'Pendiente', fpago: e.estado==='pagado' ? (e.fechaPago||'') : '', medio: e.estado==='pagado' ? (e.medioPago||'') : ''};
+    (e.lineas||[]).forEach(l=>{
+      const prov = provNorm(l.proveedor) || l.proveedor || '', sub = egLineaSubtotal(l);
+      tot[prov] = (tot[prov]||0) + sub;
+      rows.push([comun.fecha, l.codigo||'', l.clienta||'', l.prenda||'', pvDe(l), l.detalle||'', prov, numDec(l.cant)||null, (l.valor==null||l.valor==='') ? null : Number(l.valor), sub, comun.estado, comun.fpago, comun.medio]);
+      kinds.push('linea');
+    });
+    (e.otros||[]).forEach(o=>{
+      const m = egOtroMonto(o);
+      tot['Otros'] = (tot['Otros']||0) + m;
+      rows.push([comun.fecha, '', '', '', '', o.detalle||'', o.signo==='resta' ? 'Otros (resta)' : 'Otros (suma)', null, null, m, comun.estado, comun.fpago, comun.medio]);
+      kinds.push('otro');
+    });
+  });
+  const totales = ['Telas','Rufina nuevo','Rufina arreglos'].concat(Object.keys(tot).filter(k=>!['Telas','Rufina nuevo','Rufina arreglos','Otros'].includes(k))).concat(['Otros'])
+    .filter(k=> tot[k]).map(k=> ['Total '+k, tot[k]]);
+  totales.push(['Total general', Object.values(tot).reduce((a,b)=>a+b, 0)]);
+  return {head:EGX_HEAD, rows, kinds, totales};
+}
+function egresosExcelBuild(ExcelJS, data, nombreHoja){
+  const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(nombreHoja);
+  ws.addRow(data.head);
+  const borde = {bottom:{style:'thin', color:{argb:'FFE3DDD0'}}};
+  const aFecha = v=> /^\d{4}-\d{2}-\d{2}$/.test(v||'') ? new Date(Date.UTC(+v.slice(0,4), +v.slice(5,7)-1, +v.slice(8,10))) : (v||null);
+  const fmtN = c=>{ const v = c.value; if(typeof v==='number') c.numFmt = Number.isInteger(v) ? '#,##0' : '#,##0.0#'; };
+  data.rows.forEach((r,k)=>{
+    const row = ws.addRow(r.map((v,i)=> (i===0 || i===11) ? aFecha(v) : (v===''||v===undefined ? null : v)));
+    row.eachCell({includeEmpty:true}, c=>{ c.border = borde; });
+    row.getCell(1).numFmt = 'dd/mm/yyyy'; row.getCell(12).numFmt = 'dd/mm/yyyy';
+    [8,9,10].forEach(i=> fmtN(row.getCell(i)));
+    if(data.kinds[k]==='otro') row.eachCell({includeEmpty:true}, c=>{ c.font = {italic:true, color:{argb:'FF8A6D2F'}}; });
+    else if(r[10]==='Pendiente') row.getCell(11).font = {color:{argb:'FFB3261E'}};
+  });
+  ws.addRow([]);
+  data.totales.forEach(([lab, val], k)=>{
+    const row = ws.addRow([]); row.getCell(6).value = lab; row.getCell(10).value = val; fmtN(row.getCell(10));
+    const fin = k===data.totales.length-1;
+    [6,10].forEach(i=>{ row.getCell(i).font = {bold:true, color:{argb: fin ? 'FF3A352C' : 'FF6B6253'}}; });
+    if(fin) [6,7,8,9,10].forEach(i=>{ row.getCell(i).border = {top:{style:'thin', color:{argb:'FF3A352C'}}}; });
+  });
+  const h = ws.getRow(1); h.height = 26;
+  h.eachCell(c=>{ c.font = {bold:true, color:{argb:'FFFFFFFF'}}; c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:'FF8A6D2F'}}; c.alignment = {horizontal:'center', vertical:'middle', wrapText:true}; });
+  [12,8,22,30,16,26,16,8,12,13,11,13,10].forEach((w,i)=>{ ws.getColumn(i+1).width = w; });
+  ws.views = [{state:'normal', showGridLines:true, activeCell:'A1'}];
+  ws.autoFilter = {from:{row:1,column:1}, to:{row:1,column:data.head.length}};
+  ws.pageSetup = {orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:0}; // al imprimir entra a lo ancho
+  return wb;
+}
+async function exportarEgresosExcel(){
+  if(!puedeEditarEgresos()) return;
+  const {start,end} = monthRange(egresosMonth);
+  const regs = egresosAll.filter(e=>e.fecha>=start && e.fecha<=end).slice().sort(sheetOrderCmp);
+  if(!regs.length){ alert('No hay registros de Telas/Arreglos en este mes.'); return; }
+  const btn = document.getElementById('egreso-export-btn'); btn.setAttribute('disabled','');
+  try{
+    const ExcelJS = await cargarExcelJS();
+    const m = egresosMonth, mes = `${m.getFullYear()}-${String(m.getMonth()+1).padStart(2,'0')}`;
+    const wb = egresosExcelBuild(ExcelJS, await egresosExcelData(regs), 'Telas-Arreg '+mes);
+    const buf = await wb.xlsx.writeBuffer();
+    const url = URL.createObjectURL(new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const a = document.createElement('a'); a.href = url; a.download = `telas-arreglos-${mes}.xlsx`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 5000);
+  }catch(e){ console.error(e); alert('No se pudo generar el Excel. Revisá la conexión a internet e intentá de nuevo.'); }
+  btn.removeAttribute('disabled');
 }
 let exceljsPromesa = null;
 function cargarExcelJS(){
