@@ -4070,6 +4070,13 @@ function ventasCCData(docs){
     const cot = ((d.pagos||[]).find(p=>p.cotizacion)||{}).cotizacion || 0;
     const precios = prods.map(p=>{ const t = p.esArreglo ? (p.total||0) : (p.total!=null ? p.total : (numDec(p.cant)||1)*(p.valorUnit||0)); return {monto:+t||0, moneda: p.moneda==='USD'?'USD':'ARS'}; });
     const pesos = precios.map(x=> x.moneda==='USD' ? x.monto*(cot||1) : x.monto); // para repartir, todo en la misma moneda
+    // se toma lo que pagaron (ej. prenda de $27.044 pagada $30.000 → $30.000), repartido entre las prendas según su precio.
+    // Si hay pagos o prendas en dólares queda el precio del remito (ej. Busso: usd 59 → $41.220 + $49.680).
+    const pagosARS = (d.pagos||[]).filter(pg=> pg.monto>0);
+    if(pagosARS.length && precios.every(x=> x.moneda==='ARS') && pagosARS.every(pg=> (METODOS[pg.metodo]||{}).moneda!=='USD') && !(d.aPagarUSD>0)){
+      const cobrado = pagosARS.reduce((t,pg)=> t + pg.monto, 0) + (d.aPagarARS||0);
+      ccRepartir(cobrado, pesos, 0).forEach((x,i)=>{ precios[i].monto = x; });
+    }
     // método de pago: solo el nombre (sin montos); si pagó con varios, van todos. Los totales de abajo son por precio de prenda.
     const nombres = [], pesoMet = {};
     (d.pagos||[]).forEach(pg=>{
