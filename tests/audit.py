@@ -402,7 +402,7 @@ with sync_playwright() as p:
 
     # ================= EGRESOS =================
     ev("goBackToClientas()"); wait(150)
-    fijos=lambda: ev("[...document.querySelectorAll('#costos-container .costo-row-fijo')].map(r=>({tipo:r.querySelector('.co-tipo').value, det:r.querySelector('.co-detalle').value, cant:r.querySelector('.co-cant').value, valor:(r.querySelector('.co-valor')||{}).value||null}))")
+    fijos=lambda: ev("[...document.querySelectorAll('#costos-container .costo-row-fijo')].map(r=>({tipo:r.querySelector('.co-eg a,.co-eg span').textContent.trim(), det:r.querySelector('.co-detalle').value, cant:r.querySelector('.co-cant').value, valor:(r.querySelector('.co-valor')||{}).value||null}))")
     navvis=lambda: ev("(()=>{const b=document.querySelector('#screen-clientas .main-nav [data-nav=egresos-sheet]'); return !!b && getComputedStyle(b).display!=='none'})()")
     ok('Telas/Arreglos: el botón se ve para admin y full', navvis())
     if role!='admin':
@@ -480,6 +480,10 @@ with sync_playwright() as p:
         ev("openCostosModal('c1','ev1',1)"); wait(100)
         fx=fijos()
         ok('Ventas: el costo del egreso entra solo en esa prenda, con el mismo formato (tipo, detalle, cant, valor)', len(fx)==1 and fx[0]['tipo']=='Rufina nuevo' and fx[0]['cant']=='3' and fx[0]['valor']=='10.000' and txt('#costos-total-costos')=='$45.000')
+        ok('Costos: el tipo del egreso está subrayado y dice la fecha del registro', ev("(()=>{const r=document.querySelector('#costos-container .costo-row-fijo'); return !!r.querySelector('.co-eg a.co-eg-link') && /egreso \\d\\d\\/\\d\\d/i.test(r.querySelector('.co-eg small').textContent)})()"))
+        ev("document.querySelector('#costos-container .co-eg-link').click()"); wait(150)
+        ok('Costos: tocar el tipo abre ese registro de Telas/Arreglos encima, sin cerrar Costos', ev("!document.getElementById('modal-egreso').classList.contains('hidden') && !document.getElementById('modal-costos').classList.contains('hidden') && !!document.getElementById('eg-id').value"))
+        ev("closeModal('modal-egreso')")
         ev("closeModal('modal-costos')")
         ev("openCostosModal('c1','ev1',0)"); wait(100)
         ok('Ventas: las otras prendas no se ven afectadas', fijos()==[] and txt('#costos-total-costos')=='$10.000')

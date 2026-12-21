@@ -898,6 +898,11 @@ body.role-limited .export-wrap{display:none}
 #modal-costos .costo-row select{-webkit-appearance:none;appearance:none;cursor:pointer}
 #modal-costos .costo-row .rm-row{color:#b3aa98;font-size:13px;cursor:pointer;text-align:center}
 #modal-costos .costo-row-fijo input,#modal-costos .costo-row-fijo select{background:transparent;color:#958c7d;border-bottom-style:dotted}
+#modal-costos .co-eg{display:flex;flex-direction:column;align-items:flex-start;padding:4px 2px 3px;border-bottom:1px dotted #ddd5c4;line-height:1.15;min-width:0}
+#modal-costos .co-eg a,#modal-costos .co-eg span{font-size:13.5px;color:#958c7d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#modal-costos .co-eg a{color:#8a6d2f;border-bottom:1px solid #c9a96a;cursor:pointer}
+#modal-costos .co-eg a:hover{color:#3a352c}
+#modal-costos .co-eg small{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:#a39a8a;margin-top:2px}
 #modal-costos .add-row-btn{background:none;padding:4px 0;border-radius:0;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#8a6d2f;margin:6px 0 12px}
 #modal-costos .add-row-btn:hover{color:#3a352c}
 #modal-costos .costos-totals{font-size:12px;border-top:1px solid #efe9da;padding-top:10px}
@@ -3525,7 +3530,7 @@ function costosDeEgresos(d, i){
       if(l.ventaId!==d.id || egresoLineaApuntaA(l, productos)!==i) return;
       const tipo = provNorm(l.proveedor), cant = numDec(l.cant)||0, valor = l.valor||0;
       // Rufina arreglos: solo cuenta la cantidad (los arreglos se cuentan por unidad), no el valor
-      out.push({tipo, detalle:l.detalle||'', cant, valor, total: tipo==='Rufina arreglos' ? 0 : Math.round(cant*valor)});
+      out.push({tipo, detalle:l.detalle||'', cant, valor, total: tipo==='Rufina arreglos' ? 0 : Math.round(cant*valor), egresoId:e.id, egresoFecha:e.fecha||''});
     });
   });
   return out;
@@ -3533,15 +3538,32 @@ function costosDeEgresos(d, i){
 function addCostoFijoRow(c){
   const row = document.createElement('div');
   row.className = 'costo-row costo-row-fijo';
-  row.title = 'Viene de Telas/Arreglos (se edita allí)';
+  row.title = 'Viene de Telas/Arreglos (tocá el tipo para abrir ese registro)';
   const arr = c.tipo==='Rufina arreglos';
+  // el tipo subrayado abre el registro de Telas/Arreglos encima de Costos (con la fecha del registro abajo)
+  const puede = c.egresoId && puedeEditarEgresos();
+  const tipoHTML = puede
+    ? `<a class="co-eg-link" onclick="openEgresoModal('${esc(c.egresoId)}')">${esc(c.tipo)}</a>`
+    : `<span class="co-eg-tipo">${esc(c.tipo)}</span>`;
   row.innerHTML = `
-    <div class="field co-tipo-wrap"><select class="co-tipo" disabled><option>${esc(c.tipo)}</option></select></div>
+    <div class="field co-tipo-wrap"><div class="co-eg">${tipoHTML}${c.egresoFecha ? `<small>egreso ${fmtDate2(c.egresoFecha).slice(0,5)}</small>` : ''}</div></div>
     <div class="field co-detalle-wrap"><input class="co-detalle" readonly placeholder="Detalle" value="${esc(c.detalle||'')}"></div>
     <div class="field co-cant-wrap"><input class="co-cant" readonly value="${esc(String(c.cant).replace('.',','))}"></div>
     ${arr? '<div class="field co-valor-wrap" style="visibility:hidden"></div><div class="field co-total-wrap" style="visibility:hidden"></div>' : `<div class="field co-valor-wrap co-valor-field"><input class="co-valor" readonly value="${fmtMoney(c.valor)}"></div><div class="field co-total-wrap co-valor-field"><input class="co-total" readonly value="${fmtMoney(c.total)}"></div>`}
     <div class="rm-row" style="visibility:hidden">✕</div>`;
   document.getElementById('costos-container').appendChild(row);
+}
+// si se edita un registro de Telas/Arreglos con Costos abierto, se actualizan sus líneas grises (sin tocar lo que se está escribiendo)
+function refrescarCostosFijos(){
+  if(document.getElementById('modal-costos').classList.contains('hidden')) return;
+  const ventaId = document.getElementById('costos-venta-id').value, idx = parseInt(document.getElementById('costos-producto-index').value,10);
+  const dRaw = ventaSheetDocsRaw.find(x=>x.id===ventaId); if(!dRaw) return;
+  const fijos = costosDeEgresos({...dRaw, id:ventaId}, idx);
+  costosFijosTotal = fijos.reduce((t,f)=>t+f.total,0);
+  costosFijosArreglos = fijos.filter(f=>f.tipo==='Rufina arreglos').reduce((t,f)=>t+f.cant,0);
+  document.querySelectorAll('#costos-container .costo-row-fijo').forEach(r=>r.remove());
+  fijos.forEach(addCostoFijoRow);
+  recalcCostosTotals();
 }
 function openCostosModal(clienteId, ventaId, productoIndex){
   const dRaw = ventaSheetDocsRaw.find(x=>x.id===ventaId) || {};
@@ -4276,6 +4298,7 @@ function listenEgresos(){
   return db.collection('egresos').onSnapshot(SNAP_META, snap=>{
     if(snapIncierto(snap)) return;
     egresosAll = snap.docs.map(d=>({id:d.id,...d.data()}));
+    try{ refrescarCostosFijos(); }catch(e){ console.error(e); }
     if(!document.getElementById('screen-egresos-sheet').classList.contains('hidden')) renderSheetSeguro('egresos');
     if(!document.getElementById('screen-gastos-sheet').classList.contains('hidden')) renderSheetSeguro('gastos');
   }, err=>{ console.error('Error cargando egresos:', err);
