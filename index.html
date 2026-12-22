@@ -4058,10 +4058,22 @@ async function egresosExcelData(regs){
   const ventas = {}; ventaSheetDocsRaw.forEach(d=>{ ventas[d.id] = d; });
   const faltan = [...new Set(regs.flatMap(e=>(e.lineas||[]).map(l=>l.ventaId)).filter(id=> id && !ventas[id]))];
   await Promise.all(faltan.map(id=> db.collection('ventas').doc(id).get().then(sn=>{ if(sn.exists) ventas[id] = {id, ...sn.data()}; }).catch(()=>{})));
+  // medio de pago: el del registro; si no tiene (pagos de Rufina hechos desde Egresos), el del egreso "Rufina" que lo pagó
+  // (el que lo tiene en pagoIds o, si no, el de la misma fecha de pago)
+  let gastos = gastosAll;
+  if(!gastos.length) gastos = await db.collection('gastos').get().then(sn=> sn.docs.map(d=>({id:d.id, ...d.data()}))).catch(()=>[]);
+  const ruf = gastos.filter(g=> g.concepto===CONCEPTO_RUFINA);
+  const medioDeGasto = g=> g.medio || [...new Set((g.medios||[]).map(m=>m.medio).filter(Boolean))].join(' + ');
+  const medioDe = e=>{
+    if(e.estado!=='pagado') return '';
+    if(e.medioPago) return e.medioPago;
+    const g = ruf.find(g=> (g.pagoIds||[]).includes(e.id)) || (e.fechaPago && esRegistroRufina(e) ? ruf.find(g=> g.fecha===e.fechaPago) : null);
+    return g ? medioDeGasto(g) : '';
+  };
   const pvDe = l=>{ const v = l.ventaId && ventas[l.ventaId]; if(!v) return ''; const p = (v.productos||[])[l.prendaIdx]; return (p && p.puntoVenta) || v.puntoVenta || ''; };
   const rows = [], kinds = [], tot = {};
   regs.forEach(e=>{
-    const comun = {fecha:e.fecha||'', estado: e.estado==='pagado' ? 'Pagado' : 'Pendiente', fpago: e.estado==='pagado' ? (e.fechaPago||'') : '', medio: e.estado==='pagado' ? (e.medioPago||'') : ''};
+    const comun = {fecha:e.fecha||'', estado: e.estado==='pagado' ? 'Pagado' : 'Pendiente', fpago: e.estado==='pagado' ? (e.fechaPago||'') : '', medio: medioDe(e)};
     (e.lineas||[]).forEach(l=>{
       const prov = provNorm(l.proveedor) || l.proveedor || '', sub = egLineaSubtotal(l);
       tot[prov] = (tot[prov]||0) + sub;
