@@ -68,10 +68,10 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol in ['admin','full'];
     }
 
-    // Stock del showroom (telas/avíos de la lista, colores, salidas a costos de prendas y ajustes): admin y full.
+    // Stock del showroom (telas/avíos de la lista, colores, salidas a costos de prendas y ajustes).
+    // En prueba: solo el administrador. Para habilitarlo a "full": rol in ['admin','full'] (y stockActivo() en index.html).
     match /stock/{id} {
-      allow read, write: if esUsuarioDelSistema()
-        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol in ['admin','full'];
+      allow read, write: if esAdmin();
     }
 
     // Historial de cambios de ventas/presupuestos: cualquier usuario del sistema deja registro de lo que edita

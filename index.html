@@ -1663,7 +1663,7 @@ const NAV_ITEMS = [
   {key:'presu-sheet', label:'Presupuestos', icon:'fa-file-lines', go:'openPresupuestosSheet()'},
   {key:'deudas', label:'Deudoras', icon:'fa-hand-holding-dollar', go:'openDeudas()', badge:true},
   {key:'egresos-sheet', label:'Telas/Arreg.', icon:'fa-shirt', go:'openEgresosSheet()', gestion:true},
-  {key:'stock', label:'Stock', icon:'fa-boxes-stacked', go:'openStock()', gestion:true},
+  {key:'stock', label:'Stock', icon:'fa-boxes-stacked', go:'openStock()', admin:true}, // por ahora solo el administrador (stockActivo)
   {key:'gastos-sheet', label:'Egresos', icon:'fa-money-bill-transfer', go:'openGastosSheet()', gestion:true}
 ];
 function buildNav(){
@@ -3676,6 +3676,7 @@ function refrescarCostosFijos(){
   costosFijosArreglos = fijos.filter(f=>f.tipo==='Rufina arreglos').reduce((t,f)=>t+f.cant,0);
   document.querySelectorAll('#costos-container .costo-row-fijo').forEach(r=>r.remove());
   fijos.forEach(addCostoFijoRow);
+  costosStockFijas.forEach(c=>{ costosFijosTotal += c.total||0; addCostoFijoRow({...c, egresoId:''}); });
   recalcCostosTotals();
 }
 function openCostosModal(clienteId, ventaId, productoIndex){
@@ -3699,8 +3700,11 @@ function openCostosModal(clienteId, ventaId, productoIndex){
   document.getElementById('estado-btn-completo').classList.remove('sel-completo');
   if(existingEstado) setCostosEstado(existingEstado);
   document.getElementById('costos-container').innerHTML='';
-  costosStockOrig = existingCostos.filter(c=>c.salidaId).map(c=>c.salidaId);
-  existingCostos.forEach(c=> costoEsStock(c) ? addCostoStockRow(c) : addCostoRow(c));
+  costosStockOrig = stockActivo() ? existingCostos.filter(c=>c.salidaId).map(c=>c.salidaId) : [];
+  costosStockFijas = stockActivo() ? [] : existingCostos.filter(costoEsStock);
+  costosStockFijas.forEach(c=>{ costosFijosTotal += c.total||0; addCostoFijoRow({...c, egresoId:''}); });
+  document.querySelectorAll('#modal-costos .co-adds .add-row-btn').forEach((b,i)=>{ if(i>0) b.classList.toggle('hidden', !stockActivo()); });
+  existingCostos.forEach(c=>{ if(!costoEsStock(c)) addCostoRow(c); else if(stockActivo()) addCostoStockRow(c); });
   fijos.forEach(addCostoFijoRow);
   if(!existingCostos.length && !fijos.length) addCostoRow({}); // si no hay ningún costo, una línea para empezar; si no, se agrega con "Agregar línea"
   recalcCostosTotals();
@@ -3722,7 +3726,7 @@ function saveCostos(){
     if(tipo==='Rufina arreglos'){ costos.push({tipo, detalle, cant, valor:0, total:cant}); }
     else { const valor = num(row.querySelector('.co-valor').value)||0; costos.push({tipo, detalle, cant, valor, total:costoFilaTotal(row, cant)}); }
   });
-  costos = costos.concat(st.costos);
+  costos = costos.concat(st.costos, costosStockFijas);
   const ventaRef = db.collection('clientas').doc(clienteId).collection('documentos').doc(ventaId);
 
   const applyAndSave = (productosBase)=>{
@@ -4273,6 +4277,9 @@ async function exportarEgresosExcel(){
    El costo de cada salida es el real de compra: sale primero lo más viejo (por fecha). Si no alcanza, se carga igual
    (el stock queda en negativo) y lo que falta se valúa al último precio. Todo se recalcula solo si se corrige una compra. */
 let stockAll = [], stockCalcCache = null;
+// Prueba (dic 2026): el stock está activo solo para el administrador. Para habilitarlo a Belu y Viqui: devolver también 'full'
+// acá, en el menú (gestion:true en vez de admin:true) y en la regla /stock de firestore.rules.
+function stockActivo(){ return currentUserRole==='admin'; }
 const COLORES_BASE = ['Negro','Blanco','Off','Verde','Bordo','Azul','Rosa','Dorado','Plateado','Nude'];
 const STOCK_TIPO_TXT = {tela:'Tela', avio:'Avío'};
 function stockItems(tipo){ return stockAll.filter(s=>s.kind==='item' && (!tipo || s.tipo===tipo)).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),'es')); }
@@ -4289,6 +4296,7 @@ function stockNombre(itemId, color){ const it = stockItem(itemId); return (it ? 
 function capitalizar(s){ s = String(s||'').trim().replace(/\s+/g,' '); return s ? s.charAt(0).toUpperCase()+s.slice(1) : ''; }
 function fmtCant(n){ return String(Math.round((Number(n)||0)*100)/100).replace('.',','); }
 function listenStock(){
+  if(!stockActivo()) return ()=>{};
   return db.collection('stock').onSnapshot(snap=>{
     stockAll = snap.docs.map(d=>({id:d.id, ...d.data()}));
     stockRefrescar();
@@ -4469,7 +4477,7 @@ function stockItemCrear(){
 
 /* ---- Telas/Arreglos: cada línea de telas es para una clienta o para el showroom; tela y color salen de la lista ---- */
 function egStockUI(row){
-  const telas = row.querySelector('.eg-tipo').value==='Telas';
+  const telas = stockActivo() && row.querySelector('.eg-tipo').value==='Telas';
   row.classList.toggle('modo-tela', telas);
   const sr = telas && row.dataset.dest==='showroom';
   row.classList.toggle('dest-sr', sr);
@@ -4559,7 +4567,7 @@ function stockDevGuardar(){
 }
 
 /* ---- Costos de una prenda: "+ Tela de showroom" / "+ Avío de showroom" (sale del stock al costo real) ---- */
-let costosStockOrig = [], costoTmpN = 0;
+let costosStockOrig = [], costosStockFijas = [], costoTmpN = 0;
 function costoEsStock(c){ return !!(c && (c.salidaId || c.tipo==='Tela showroom' || c.tipo==='Avío showroom')); }
 function addCostoStockRow(c){
   c = c||{};
@@ -4646,7 +4654,7 @@ function costoStockActual(c){ const r = c && c.salidaId ? stockCalc().porSalida[
 /* ---- Pantalla Stock ---- */
 let stockFiltro = 'todo', stockMovsClave = '';
 function openStock(){
-  if(!puedeEditarEgresos()) return;
+  if(!stockActivo()) return;
   showScreen('stock');
   document.getElementById('stock-body').innerHTML = '<tr><td colspan="6" class="sheet-empty">Cargando...</td></tr>';
   stopLive('stock');
@@ -5344,6 +5352,7 @@ function addEgresoLinea(l){
   document.getElementById('eg-lineas').appendChild(row);
   // stock del showroom: para clienta o para showroom; tela y color de la lista; lo que se pasó a showroom
   row.dataset.dest = l.destino==='showroom' ? 'showroom' : 'clienta';
+  row._stockOrig = {}; ['itemId','color','destino','devuelto','devueltoFecha'].forEach(k=>{ if(l[k]!=null && l[k]!=='') row._stockOrig[k] = l[k]; });
   row._dev = {cant:numDec(l.devuelto)||0, fecha:l.devueltoFecha||''};
   row.dataset.legacy = (Object.keys(l).length && !l.itemId) ? '1' : ''; row.dataset.legacyDet = row.dataset.legacy ? (l.detalle||'') : '';
   { const ii = row.querySelector('.eg-item'), ic = row.querySelector('.eg-color');
@@ -5539,7 +5548,8 @@ async function saveEgreso(){
       const lin = {codigo, clienta, prenda, proveedor, detalle, cant, valor};
       if(r.dataset.ultimo==='total' && totalTxt) lin.total = num(totalTxt); // cargado por total: se guarda exacto
       if(ventaId){ lin.ventaId = ventaId; lin.clienteId = clienteId; lin.prendaIdx = parseInt(sel.value,10); }
-      if(proveedor==='Telas'){
+      if(proveedor==='Telas' && !stockActivo()) Object.assign(lin, r._stockOrig||{}); // sin stock activo: lo que ya tenía la línea queda igual
+      if(proveedor==='Telas' && stockActivo()){
         const st = egStockLinea(r);
         if(st.error){ egAbrir(r); alert(st.error); return; }
         Object.assign(lin, st.campos);
