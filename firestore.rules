@@ -68,6 +68,12 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol in ['admin','full'];
     }
 
+    // Stock del showroom (telas/avíos de la lista, colores, salidas a costos de prendas y ajustes): admin y full.
+    match /stock/{id} {
+      allow read, write: if esUsuarioDelSistema()
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol in ['admin','full'];
+    }
+
     // Historial de cambios de ventas/presupuestos: cualquier usuario del sistema deja registro de lo que edita
     // (firmado con su propio email); solo el administrador lo puede leer. Nadie lo puede modificar ni borrar.
     match /historial/{id} {

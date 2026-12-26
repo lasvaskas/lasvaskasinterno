@@ -928,6 +928,84 @@ body.role-limited .export-wrap{display:none}
   #modal-costos .costo-row .rm-row{grid-area:x}
 }
 @supports (-webkit-touch-callout:none){ #modal-costos .costo-row input,#modal-costos .costo-row select{font-size:16px} }
+/* ===== Stock del showroom (dic 2026) ===== */
+.pk-drop{position:fixed;z-index:5000;background:#fff;border:1px solid #e8e1d3;border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.12);max-height:260px;overflow:auto;font-size:13px;color:#3a352c}
+.pk-op{padding:7px 10px;border-bottom:1px solid #f3efe7;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pk-op small{color:#a39a8a;font-size:10.5px;white-space:nowrap}
+.pk-op.hl{background:#faf5ea}
+.pk-add{color:#8a6d2f;font-weight:600;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+.pk-vacio{padding:8px 10px;color:#a39a8a;font-size:12px}
+#modal-egreso .eg-line .eg-dest,#modal-egreso .eg-line .eg-tela,#modal-egreso .eg-line .eg-col,#modal-egreso .eg-line .eg-devw{display:none}
+#modal-egreso .eg-line.modo-tela .eg-det{display:none}
+#modal-egreso .eg-line.abierta.modo-tela .eg-dest,#modal-egreso .eg-line.abierta.modo-tela .eg-tela,#modal-egreso .eg-line.abierta.modo-tela .eg-col{display:flex}
+#modal-egreso .eg-line.abierta.modo-tela .eg-devw:not(:empty){display:flex}
+#modal-egreso .eg-line.dest-sr .eg-cod,#modal-egreso .eg-line.dest-sr .eg-cli,#modal-egreso .eg-line.dest-sr .eg-pren{display:none!important}
+#modal-egreso .eg-dest-w{display:flex;gap:14px;align-items:center;height:28px}
+#modal-egreso .eg-dest-w span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#a39883;cursor:pointer;border-bottom:1.5px solid transparent;padding:2px 0;line-height:1.2}
+#modal-egreso .eg-dest-w span.sel{color:#3a352c;border-bottom-color:#c9a96a}
+#modal-egreso .eg-devw{gap:12px;align-items:baseline;flex-wrap:wrap;font-size:11px;color:#958c7d;margin-top:6px}
+#modal-egreso .eg-dev-a{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#8a6d2f;cursor:pointer;border-bottom:1px solid #c9a96a}
+#eg-stock-aviso{font-size:11.5px;color:#8a6d2f;background:#faf5ea;border-radius:8px;padding:7px 10px;margin:0 0 8px}
+@media (min-width:621px){
+  #modal-egreso .eg-line.abierta.modo-tela{flex-wrap:wrap;row-gap:6px}
+  #modal-egreso .eg-line.abierta .eg-dest{order:0;flex:1 0 100%}
+  #modal-egreso .eg-line.abierta .eg-tela{order:4;flex:0 1 140px}
+  #modal-egreso .eg-line.abierta .eg-col{order:4;flex:0 1 80px}
+  #modal-egreso .eg-line.abierta.modo-tela .eg-pren{flex:0 1 96px}
+  #modal-egreso .eg-line.abierta.modo-tela .eg-cli{flex:0 1 104px}
+  #modal-egreso .eg-line.abierta .eg-devw{order:11;flex:1 0 100%;margin:0}
+}
+@media (max-width:620px){
+  #modal-egreso .eg-line.abierta.modo-tela .eg-body{grid-template-areas:"ds ds ds" "te te co" "ca va to"}
+  #modal-egreso .eg-dest{grid-area:ds}#modal-egreso .eg-tela{grid-area:te}#modal-egreso .eg-col{grid-area:co}
+}
+#modal-costos .co-st-tipo{font-size:13.5px;color:#8a6d2f;padding:6px 2px 5px;border-bottom:1px solid #ddd5c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modal-costos .co-st-det{display:flex;gap:8px}
+#modal-costos .co-st-det input{min-width:0}
+#modal-costos .co-st-det .co-st-item{flex:1 1 60%}
+#modal-costos .co-st-det .co-st-color{flex:1 1 40%}
+#modal-costos .costo-row-stock .co-valor{color:#958c7d}
+#modal-costos .co-st-nota{font-size:10.5px;color:#958c7d;margin:-2px 26px 6px 122px;line-height:1.35}
+#modal-costos .co-st-nota:empty{display:none}
+#modal-costos .co-st-nota.err{color:#b3261e}
+#modal-costos .co-adds{display:flex;gap:0 20px;flex-wrap:wrap}
+@media(max-width:560px){ #modal-costos .co-st-nota{margin:-4px 0 8px} #modal-costos .co-adds{gap:0 14px} }
+#screen-stock .stock-wrap{max-width:980px;margin:0 auto;padding:18px 20px 70px}
+.stock-bar{display:flex;align-items:baseline;gap:12px 20px;flex-wrap:wrap;margin-bottom:12px}
+.stock-tit{font-family:'Cormorant Garamond',serif;font-size:26px;color:#3a352c;margin-right:auto}
+.stock-fil{display:flex;gap:14px}
+.stock-fil span,.stock-acc a,.stm-link{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#a39883;cursor:pointer;border-bottom:1.5px solid transparent;padding:2px 0}
+.stock-fil span.sel{color:#3a352c;border-bottom-color:#c9a96a}
+.stock-acc{display:flex;gap:16px}.stock-acc a,.stm-link{color:#8a6d2f}
+#stock-buscar{border:none;border-bottom:1px solid #ddd5c4;background:transparent;font-size:13px;padding:4px 2px;width:150px;font-family:inherit;color:#3a352c}
+#stock-buscar:focus{outline:none;border-bottom-color:#a8823f}
+.stock-table{width:100%;border-collapse:collapse;font-size:13px;color:#3a352c}
+.stock-table th{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:#a39a8a;font-weight:500;text-align:left;padding:6px;border-bottom:1px solid #ddd5c4}
+.stock-table td{padding:7px 6px;border-bottom:1px solid #efe9de;vertical-align:baseline}
+.stock-table .st-num{text-align:right;white-space:nowrap}
+.st-val{font-weight:600}.st-neg{color:#b3261e}
+.st-tag{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;padding:1px 6px;border-radius:9px;background:#f3ecdc;color:#8a6d2f}
+.st-ver{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#8a6d2f;cursor:pointer}
+.st-x{color:#b3aa98;cursor:pointer}
+.stock-table tfoot td{font-weight:700;border-bottom:none;padding-top:12px}
+.stock-table .sheet-empty small{color:#a39a8a}
+@media(max-width:600px){ #screen-stock .stock-wrap{padding:12px 10px 70px} .stock-table{font-size:12px} .stock-table td,.stock-table th{padding:6px 3px} #stock-buscar{width:110px} }
+.stm h2{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:22px;margin:0 0 6px}
+.stm-sub{font-size:11.5px;color:#958c7d;margin-bottom:12px;line-height:1.4}
+.stm-linea{font-size:12.5px;color:#3a352c;margin-bottom:10px;font-weight:500}
+.stm-row{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.stm-f{display:flex;flex-direction:column;margin-bottom:12px;min-width:0;flex:1}
+.stm-f label{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:#a39a8a;margin-bottom:2px}
+.stm-f input{border:none;border-bottom:1px solid #ddd5c4;border-radius:0;background:transparent;padding:6px 2px 5px;font-size:13.5px;color:#3a352c;font-family:inherit;width:100%;height:auto}
+.stm-f input:focus{outline:none;border-bottom-color:#a8823f}
+.stm-f small{font-size:10px;color:#a39a8a;text-align:right}
+.stm-words{display:flex;gap:14px;align-items:center;height:30px;border-bottom:1px solid #ddd5c4}
+.stm-words span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#a39883;cursor:pointer;border-bottom:1.5px solid transparent;padding:2px 0}
+.stm-words span.sel{color:#3a352c;border-bottom-color:#c9a96a}
+.stm-par{font-size:11px;color:#958c7d;margin:-6px 0 10px}
+.stm-par a{color:#8a6d2f;cursor:pointer;border-bottom:1px solid #c9a96a}
+.stm-save{display:flex;justify-content:flex-end;margin-top:4px}
+.stm-save .btn,.stm-save .btn:hover{background:none;color:#3a352c;padding:6px 0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;border-radius:0;border-bottom:1.5px solid #b8954f;width:auto;margin:0}
 </style>
 </head>
 <body>
@@ -1125,6 +1203,28 @@ body.role-limited .export-wrap{display:none}
   <button class="fab" onclick="openEgresoModal()" title="Cargar telas/arreglos">+</button>
 </div>
 
+<!-- ============ STOCK DEL SHOWROOM (admin y full) ============ -->
+<div id="screen-stock" class="screen hidden">
+  <div class="topbar topbar-3col">
+    <div class="brand">LASVASKAS</div>
+    <div class="actions topbar-center main-nav"></div>
+    <div class="topbar-right"><button class="icon-btn" onclick="doLogout()" title="Salir"><i class="fa-solid fa-right-from-bracket"></i></button></div>
+  </div>
+  <div class="stock-wrap">
+    <div class="stock-bar">
+      <div class="stock-tit">Stock showroom</div>
+      <div class="stock-fil"><span data-f="todo" onclick="setStockFiltro('todo')">Todo</span><span data-f="tela" onclick="setStockFiltro('tela')">Telas</span><span data-f="avio" onclick="setStockFiltro('avio')">Avíos</span></div>
+      <input id="stock-buscar" placeholder="Buscar" oninput="renderStock()">
+      <div class="stock-acc"><a onclick="openStockAjuste()">+ Cargar / ajustar stock</a><a onclick="exportarStockExcel()">Exportar Excel</a></div>
+    </div>
+    <div style="overflow-x:auto"><table class="stock-table">
+      <thead><tr><th>Tela / avío</th><th>Color</th><th class="st-num">Hay</th><th class="st-num">Costo x m / u</th><th class="st-num">Valor stock</th><th></th></tr></thead>
+      <tbody id="stock-body"></tbody>
+      <tfoot><tr><td colspan="4">Total stock</td><td class="st-num" id="stock-total">$0</td><td></td></tr></tfoot>
+    </table></div>
+  </div>
+</div>
+
 <!-- ============ PLANILLA: EGRESOS DEL MES (admin y full) ============ -->
 <div id="screen-gastos-sheet" class="screen hidden">
   <div class="topbar topbar-3col">
@@ -1167,7 +1267,7 @@ body.role-limited .export-wrap{display:none}
     <input type="hidden" id="costos-estado" value="">
     <div class="costo-head"><span class="ch-tipo">Tipo</span><span class="ch-det">Detalle</span><span class="ch-cant">Cant.</span><span class="ch-unit">Unitario</span><span class="ch-tot">Total</span><span class="ch-x"></span></div>
     <div id="costos-container"></div>
-    <div class="add-row-btn" onclick="addCostoRow()">+ Agregar línea</div>
+    <div class="co-adds"><div class="add-row-btn" onclick="addCostoRow()">+ Agregar línea</div><div class="add-row-btn" onclick="addCostoStockRow({tipo:'Tela showroom'})">+ Tela de showroom</div><div class="add-row-btn" onclick="addCostoStockRow({tipo:'Avío showroom'})">+ Avío de showroom</div></div>
     <div class="costos-totals">
       <div>Total costos: <b id="costos-total-costos">$0</b></div>
       <div>Total arreglos: <b id="costos-total-arreglos">0</b></div>
@@ -1298,6 +1398,7 @@ body.role-limited .export-wrap{display:none}
         <div class="estado-toggle mini" id="eg-modo-rufina" onclick="clickEgModo('rufina')">Rufina</div>
       </div>
     </div>
+    <div id="eg-stock-aviso" class="hidden"></div>
     <div id="eg-lineas"></div>
     <div id="eg-otros"></div>
     <div class="eg-links"><button type="button" class="eg-link" onclick="egNuevaLinea()">+ Agregar línea</button><span class="eg-dot">·</span><button type="button" class="eg-link" onclick="addEgresoOtro().querySelector('.eg-detalle').focus()">+ Agregar otros</button></div>
@@ -1562,6 +1663,7 @@ const NAV_ITEMS = [
   {key:'presu-sheet', label:'Presupuestos', icon:'fa-file-lines', go:'openPresupuestosSheet()'},
   {key:'deudas', label:'Deudoras', icon:'fa-hand-holding-dollar', go:'openDeudas()', badge:true},
   {key:'egresos-sheet', label:'Telas/Arreg.', icon:'fa-shirt', go:'openEgresosSheet()', gestion:true},
+  {key:'stock', label:'Stock', icon:'fa-boxes-stacked', go:'openStock()', gestion:true},
   {key:'gastos-sheet', label:'Egresos', icon:'fa-money-bill-transfer', go:'openGastosSheet()', gestion:true}
 ];
 function buildNav(){
@@ -1581,7 +1683,7 @@ function showScreen(name){
   window.scrollTo(0,0);
 }
 // Escuchas en vivo de las planillas y deudoras: solo están activas mientras se ve esa pantalla.
-const liveUnsubs = {'venta-sheet':null, 'presu-sheet':null, 'deudas':null, 'egresos-sheet':null, 'gastos-sheet':null};
+const liveUnsubs = {'venta-sheet':null, 'presu-sheet':null, 'deudas':null, 'egresos-sheet':null, 'gastos-sheet':null, 'stock':null};
 function stopLive(key){ const u = liveUnsubs[key]; if(u){ u.forEach(f=>f()); liveUnsubs[key]=null; } }
 function stopLiveExcept(name){ Object.keys(liveUnsubs).forEach(k=>{ if(k!==name) stopLive(k); }); }
 function stopAllLive(){ Object.keys(liveUnsubs).forEach(stopLive); }
@@ -2360,6 +2462,7 @@ function syncGlobalDoc(tipo, docId, data){
 }
 function deleteGlobalDoc(tipo, docId){
   const coll = tipo==='presupuesto' ? 'presupuestos' : 'ventas';
+  if(tipo!=='presupuesto') db.collection('stock').where('ventaId','==',docId).get().then(sn=>sn.forEach(d=>d.ref.delete())).catch(()=>{});
   return db.collection(coll).doc(docId).delete().catch(()=>{});
 }
 let savingDoc = false; // evita guardar dos veces si se toca Guardar de nuevo mientras se pide el código correlativo
@@ -3494,7 +3597,7 @@ function costoFilaTotal(row, cant){
 }
 function recalcCostosTotals(){
   let totalCostos=0, totalArreglos=costosFijosArreglos;
-  document.querySelectorAll('#costos-container .costo-row:not(.costo-row-fijo)').forEach(row=>{
+  document.querySelectorAll('#costos-container .costo-row:not(.costo-row-fijo):not(.costo-row-stock)').forEach(row=>{
     const tipo = row.querySelector('.co-tipo').value;
     // Cantidad admite decimales (ej: 2,5 metros de tela); el valor en pesos es siempre entero.
     const cant = numDec(row.querySelector('.co-cant').value)||0;
@@ -3502,6 +3605,7 @@ function recalcCostosTotals(){
     else totalCostos += costoFilaTotal(row, cant);
   });
   totalCostos += costosFijosTotal; // costos que vienen de Egresos
+  totalCostos += costosStockPreview(); // telas/avíos del showroom (al costo real de compra)
   document.getElementById('costos-total-costos').textContent = fmtARS(totalCostos);
   document.getElementById('costos-total-arreglos').textContent = totalArreglos;
 }
@@ -3532,10 +3636,14 @@ function costosDeEgresos(d, i){
   const productos = d.productos||[], out = [];
   egresosAll.forEach(e=>{
     (e.lineas||[]).forEach(l=>{
-      if(l.ventaId!==d.id || egresoLineaApuntaA(l, productos)!==i) return;
+      if(l.destino==='showroom' || l.ventaId!==d.id || egresoLineaApuntaA(l, productos)!==i) return;
       const tipo = provNorm(l.proveedor), cant = numDec(l.cant)||0, valor = l.valor||0;
+      // lo que se pasó a showroom (no se usó) se descuenta de la clienta
+      const dev = tipo==='Telas' ? Math.min(numDec(l.devuelto)||0, cant) : 0, cantEf = Math.round((cant-dev)*100)/100;
+      if(dev>0 && cantEf<=0) return;
+      const total = tipo==='Rufina arreglos' ? 0 : (dev>0 ? Math.round(egLineaSubtotal(l)*cantEf/cant) : egLineaSubtotal(l));
       // Rufina arreglos: solo cuenta la cantidad (los arreglos se cuentan por unidad), no el valor
-      out.push({tipo, detalle:l.detalle||'', cant, valor, total: tipo==='Rufina arreglos' ? 0 : egLineaSubtotal(l), egresoId:e.id, egresoFecha:e.fecha||''});
+      out.push({tipo, detalle:(l.detalle||'')+(dev>0 ? ` (${fmtCant(dev)} pasó a showroom)` : ''), cant:cantEf, valor, total, egresoId:e.id, egresoFecha:e.fecha||''});
     });
   });
   return out;
@@ -3591,7 +3699,8 @@ function openCostosModal(clienteId, ventaId, productoIndex){
   document.getElementById('estado-btn-completo').classList.remove('sel-completo');
   if(existingEstado) setCostosEstado(existingEstado);
   document.getElementById('costos-container').innerHTML='';
-  existingCostos.forEach(c=>addCostoRow(c));
+  costosStockOrig = existingCostos.filter(c=>c.salidaId).map(c=>c.salidaId);
+  existingCostos.forEach(c=> costoEsStock(c) ? addCostoStockRow(c) : addCostoRow(c));
   fijos.forEach(addCostoFijoRow);
   if(!existingCostos.length && !fijos.length) addCostoRow({}); // si no hay ningún costo, una línea para empezar; si no, se agrega con "Agregar línea"
   recalcCostosTotals();
@@ -3602,8 +3711,10 @@ function saveCostos(){
   const ventaId = document.getElementById('costos-venta-id').value;
   const productoIndex = parseInt(document.getElementById('costos-producto-index').value, 10);
   const estadoCostos = document.getElementById('costos-estado').value || null;
+  const st = costosStockAGuardar();
+  if(st.error){ alert(st.error); return; }
   let costos = [];
-  document.querySelectorAll('#costos-container .costo-row:not(.costo-row-fijo)').forEach(row=>{
+  document.querySelectorAll('#costos-container .costo-row:not(.costo-row-fijo):not(.costo-row-stock)').forEach(row=>{
     const tipo = row.querySelector('.co-tipo').value;
     const detalle = row.querySelector('.co-detalle').value.trim();
     const cant = numDec(row.querySelector('.co-cant').value)||0;
@@ -3611,6 +3722,7 @@ function saveCostos(){
     if(tipo==='Rufina arreglos'){ costos.push({tipo, detalle, cant, valor:0, total:cant}); }
     else { const valor = num(row.querySelector('.co-valor').value)||0; costos.push({tipo, detalle, cant, valor, total:costoFilaTotal(row, cant)}); }
   });
+  costos = costos.concat(st.costos);
   const ventaRef = db.collection('clientas').doc(clienteId).collection('documentos').doc(ventaId);
 
   const applyAndSave = (productosBase)=>{
@@ -3633,6 +3745,16 @@ function saveCostos(){
     const cb = db.batch();
     cb.update(ventaRef, {productos});
     cb.update(db.collection('ventas').doc(ventaId), {productos});
+    // salidas del stock del showroom (una por cada tela/avío del showroom de esta prenda)
+    const clientaTxt = `${vRef.clienteNombre||''} ${vRef.clienteApellido||''}`.trim();
+    st.salidas.forEach(x=>{
+      const data = {kind:'salida', itemId:x.itemId, color:x.color, cant:x.cant, ventaId, clienteId, prendaIdx:productoIndex, prenda:pAntes.desc||'', clienta:clientaTxt, codigo:vRef.codigo||''};
+      if(x.nuevo){ data.fecha = todayISO(); data.createdAt = Date.now(); }
+      cb.set(db.collection('stock').doc(x.sid), data, {merge:true});
+      stockGuardarLocal(x.sid, data);
+    });
+    st.quitadas.forEach(id=>{ cb.delete(db.collection('stock').doc(id)); stockAll = stockAll.filter(s=>s.id!==id); });
+    if(st.salidas.length || st.quitadas.length) stockRefrescar();
     cb.commit().catch(err=>{
       console.error(err);
       alert('No se pudieron guardar los costos. Revisá la consola.');
@@ -3865,7 +3987,7 @@ function openVentasSheet(){
   });
   liveUnsubs['venta-sheet'] = [unsub];
   // Los costos cargados en Egresos se leen en vivo (solo quienes ven la columna Costos)
-  if(currentUserRole!=='limitado') liveUnsubs['venta-sheet'].push(listenEgresos());
+  if(currentUserRole!=='limitado') liveUnsubs['venta-sheet'].push(listenEgresos(), listenStock());
 }
 // Etiquetas cortas para la planilla (evita repetir "Transferencia" completo al lado del monto)
 const METODO_SHEET_LABEL = {EFVO_ARS:'Efectivo', EFVO_USD:'Efectivo', TRBF:'Transf. BF', TRBF_USD:'Transf. BF', TRVF:'Transf. VF', TARJ:'Tarjeta'};
@@ -3994,7 +4116,8 @@ function ventasExportData(docs){
         f.cant = p.esArreglo ? null : (numDec(p.cant) || null);
         f.valor = p.esArreglo ? (p.total||0) : (p.valorUnit||0);
         f.moneda = p.moneda==='USD' ? 'USD' : 'ARS';
-        const propios = (p.costos||[]).map(c=>({tipo:provNorm(c.tipo), detalle:c.detalle||'', cant:numDec(c.cant)||0, valor:c.valor, total:c.total||0}));
+        const propios = (p.costos||[]).map(c=>{ const a = costoEsStock(c) ? costoStockActual(c) : {total:c.total||0, valor:c.valor};
+          return {tipo:provNorm(c.tipo), detalle:(c.detalle||'')+(costoEsStock(c) ? ' (showroom)' : ''), cant:numDec(c.cant)||0, valor:a.valor, total:a.total}; });
         // Igual que al abrir los costos de una prenda: si nunca se guardaron, los avíos aparecen precargados ($5.000 por unidad)
         if(!p.costosInit && !p.esArreglo && !propios.some(c=>c.tipo==='Avíos')){ const cu = numDec(p.cant); if(cu>0) propios.unshift({tipo:'Avíos', cant:cu, valor:AVIOS_UNIT, total:cu*AVIOS_UNIT}); }
         const costos = propios.concat(costosDeEgresos(d, i).map(c=>({tipo:c.tipo, detalle:c.detalle||'', cant:c.cant, valor:c.valor, total:c.total})));
@@ -4003,8 +4126,8 @@ function ventasExportData(docs){
           const u = (c.valor!=null && c.valor!=='' && !isNaN(Number(c.valor))) ? Number(c.valor) : (cant ? Math.round(tot/cant) : null);
           return {det: String(c.detalle||'').trim() || 'Sin detalle', cant, unit: u, val: tot}; };
         costos.forEach(c=>{
-          if(c.tipo==='Avíos') f.avios.push(lin(c));
-          else if(c.tipo==='Telas') f.telas.push(lin(c));
+          if(c.tipo==='Avíos' || c.tipo==='Avío showroom') f.avios.push(lin(c));
+          else if(c.tipo==='Telas' || c.tipo==='Tela showroom') f.telas.push(lin(c));
           else if(c.tipo==='Rufina nuevo') f.rnuevo.push(lin(c));
           else if(c.tipo==='Rufina arreglos') f.rarreglo.push(c.cant);
         });
@@ -4140,6 +4263,503 @@ async function exportarEgresosExcel(){
   }catch(e){ console.error(e); alert('No se pudo generar el Excel. Revisá la conexión a internet e intentá de nuevo.'); }
   btn.removeAttribute('disabled');
 }
+/* =================== STOCK DEL SHOWROOM ===================
+   Colección "stock" (todo en un lugar, con "kind"):
+   - item: tela o avío de la lista {nombre, tipo:'tela'|'avio', unidad:'m'|'u'}
+   - color: colores agregados con "+" (los de COLORES_BASE vienen de fábrica)
+   - salida: tela/avío del showroom usado en los Costos de una prenda {itemId, color, cant, fecha, ventaId, prendaIdx, ...}
+   - ajuste: carga o corrección a mano {itemId, color, cant (+ entra / − sale), valor (unitario si entra), fecha, nota}
+   ENTRADAS: líneas de Telas/Arreglos "para showroom", lo que se pasa a showroom desde una línea de una clienta y los ajustes (+).
+   El costo de cada salida es el real de compra: sale primero lo más viejo (por fecha). Si no alcanza, se carga igual
+   (el stock queda en negativo) y lo que falta se valúa al último precio. Todo se recalcula solo si se corrige una compra. */
+let stockAll = [], stockCalcCache = null;
+const COLORES_BASE = ['Negro','Blanco','Off','Verde','Bordo','Azul','Rosa','Dorado','Plateado','Nude'];
+const STOCK_TIPO_TXT = {tela:'Tela', avio:'Avío'};
+function stockItems(tipo){ return stockAll.filter(s=>s.kind==='item' && (!tipo || s.tipo===tipo)).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),'es')); }
+function stockItem(id){ return id ? (stockAll.find(s=>s.kind==='item' && s.id===id) || null) : null; }
+function stockColores(){
+  const m = new Map();
+  COLORES_BASE.concat(stockAll.filter(s=>s.kind==='color').map(s=>s.nombre)).forEach(n=>{ const k = normalize(n).trim(); if(k && !m.has(k)) m.set(k, n); });
+  return [...m.values()].sort((a,b)=>a.localeCompare(b,'es'));
+}
+function stockColorCanon(txt){ const t = normalize(txt).trim(); if(!t) return ''; return stockColores().find(c=>normalize(c).trim()===t) || null; }
+function stockUnidad(it){ return it && it.unidad==='u' ? 'u.' : 'm'; }
+function stockClave(itemId, color){ return itemId+'|'+normalize(color||'').trim(); }
+function stockNombre(itemId, color){ const it = stockItem(itemId); return (it ? it.nombre : '(sin nombre)')+(color ? ' · '+color : ''); }
+function capitalizar(s){ s = String(s||'').trim().replace(/\s+/g,' '); return s ? s.charAt(0).toUpperCase()+s.slice(1) : ''; }
+function fmtCant(n){ return String(Math.round((Number(n)||0)*100)/100).replace('.',','); }
+function listenStock(){
+  return db.collection('stock').onSnapshot(snap=>{
+    stockAll = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    stockRefrescar();
+  }, err=>{ console.error('Error cargando stock:', err); });
+}
+function stockRefrescar(){
+  stockCalcCache = null;
+  try{ if(!document.getElementById('screen-stock').classList.contains('hidden')) renderStock(); }catch(e){ console.error(e); }
+  try{ if(!document.getElementById('modal-stock-movs').classList.contains('hidden')) renderStockMovs(); }catch(e){ console.error(e); }
+  try{ if(!document.getElementById('modal-costos').classList.contains('hidden')) recalcCostosTotals(); }catch(e){ console.error(e); }
+  try{ egStockAviso(); }catch(e){ console.error(e); }
+}
+function stockGuardarLocal(id, data){ const i = stockAll.findIndex(s=>s.id===id); if(i>-1) stockAll[i] = {...stockAll[i], ...data}; else stockAll.push({id, ...data}); }
+// Cálculo del stock. opts.override: {salidaId: {itemId,color,cant} | null} para previsualizar cambios en Costos (null = quitada);
+// opts.extra: salidas nuevas que todavía no se guardaron.
+function stockCalc(opts){
+  if(!opts && stockCalcCache) return stockCalcCache;
+  opts = opts||{};
+  const K = {};
+  const g = (itemId, color)=>{ const k = stockClave(itemId, color); return K[k] || (K[k] = {clave:k, itemId, color:color||'', lots:[], sal:[]}); };
+  egresosAll.forEach(e=>(e.lineas||[]).forEach(l=>{
+    if(provNorm(l.proveedor)!=='Telas' || !l.itemId) return;
+    const cant = numDec(l.cant)||0; if(!(cant>0)) return;
+    const unit = egLineaSubtotal(l)/cant;
+    if(l.destino==='showroom'){ g(l.itemId, l.color).lots.push({fecha:e.fecha||'', orden:e.createdAt||0, cant, unit, src:'Compra showroom', egresoId:e.id}); return; }
+    const dev = Math.min(numDec(l.devuelto)||0, cant);
+    if(dev>0) g(l.itemId, l.color).lots.push({fecha:l.devueltoFecha||e.fecha||'', orden:e.createdAt||0, cant:dev, unit, src:'No se usó: '+[l.codigo, l.clienta].filter(Boolean).join(' '), egresoId:e.id});
+  }));
+  stockAll.forEach(s=>{
+    if(s.kind==='ajuste' && s.itemId){
+      const c = Number(s.cant)||0, src = 'Ajuste'+(s.nota ? ': '+s.nota : '');
+      if(c>0) g(s.itemId, s.color).lots.push({fecha:s.fecha||'', orden:s.createdAt||0, cant:c, unit:Number(s.valor)||0, src, ajusteId:s.id});
+      else if(c<0) g(s.itemId, s.color).sal.push({id:s.id, fecha:s.fecha||'', orden:s.createdAt||0, cant:-c, src, ajusteId:s.id});
+    } else if(s.kind==='salida'){
+      let x = s;
+      if(opts.override && Object.prototype.hasOwnProperty.call(opts.override, s.id)){ if(!opts.override[s.id]) return; x = {...s, ...opts.override[s.id]}; }
+      if(!x.itemId || !(Number(x.cant)>0)) return;
+      g(x.itemId, x.color).sal.push({id:s.id, fecha:s.fecha||'', orden:s.createdAt||0, cant:Number(x.cant), src:[s.codigo, s.clienta].filter(Boolean).join(' ')+(s.prenda ? ' · '+s.prenda : ''), ventaId:s.ventaId});
+    }
+  });
+  (opts.extra||[]).forEach(x=>{ if(x.itemId && x.cant>0) g(x.itemId, x.color).sal.push({id:x.id, fecha:'9999-12-31', orden:Infinity, cant:x.cant, src:'(nuevo)'}); });
+  const porSalida = {}, usado = {};
+  const ord = (a,b)=> String(a.fecha||'').localeCompare(String(b.fecha||'')) || ((a.orden||0)-(b.orden||0));
+  Object.values(K).forEach(k=>{
+    k.lots.sort(ord); k.sal.sort(ord);
+    k.lots.forEach(l=>{ l.queda = l.cant; });
+    k.sal.forEach(s=>{
+      let falta = s.cant, tot = 0; const partes = [];
+      for(const l of k.lots){
+        if(falta<=1e-9) break; if(l.queda<=1e-9) continue;
+        const t = Math.min(l.queda, falta); l.queda -= t; falta -= t; tot += t*l.unit; partes.push({fecha:l.fecha, cant:t, unit:l.unit});
+        if(l.egresoId) usado[l.egresoId] = (usado[l.egresoId]||0) + t;
+      }
+      if(falta>1e-9){ tot += falta*(k.lots.length ? k.lots[k.lots.length-1].unit : 0); }
+      s.total = Math.round(tot); s.unit = s.cant ? s.total/s.cant : 0; s.partes = partes; s.falta = falta>1e-9 ? falta : 0;
+      porSalida[s.id] = s;
+    });
+    k.hay = Math.round((k.lots.reduce((t,l)=>t+l.cant,0) - k.sal.reduce((t,s)=>t+s.cant,0))*100)/100;
+    k.valor = Math.round(k.lots.reduce((t,l)=>t+l.queda*l.unit,0));
+    k.ultimoUnit = k.lots.length ? k.lots[k.lots.length-1].unit : 0;
+  });
+  const res = {K, porSalida, usado};
+  if(!opts.override && !opts.extra) stockCalcCache = res;
+  return res;
+}
+
+/* ---- Buscador con lista (tela, avío, color): se elige de la lista o se agrega con "+" ---- */
+let pkDrop = null, pkInput = null, pkOps = [], pkIx = 0;
+function pkCerrar(){ if(pkDrop) pkDrop.classList.add('hidden'); pkInput = null; }
+function pkPintar(){
+  const input = pkInput; if(!input) return;
+  const cfg = input._pk, t = normalize(input.value).trim(), todas = cfg.opciones();
+  pkOps = todas.filter(o=>!t || normalize(o.label).includes(t)).slice(0,8);
+  const exacta = todas.some(o=>normalize(o.label).trim()===t);
+  const html = pkOps.map((o,i)=>`<div class="pk-op${i===pkIx?' hl':''}" data-i="${i}">${esc(o.label)}${o.sub?`<small>${esc(o.sub)}</small>`:''}</div>`);
+  if(t && !exacta && cfg.agregar) html.push(`<div class="pk-op pk-add${pkIx===pkOps.length?' hl':''}" data-i="${pkOps.length}">+ ${esc(cfg.textoAgregar(input.value.trim()))}</div>`);
+  pkDrop.innerHTML = html.join('') || '<div class="pk-vacio">Escribí para buscar o agregar</div>';
+  const r = input.getBoundingClientRect();
+  pkDrop.style.left = Math.max(4, Math.min(r.left, window.innerWidth-Math.max(r.width,220)-4))+'px';
+  pkDrop.style.top = (r.bottom+2)+'px';
+  pkDrop.style.width = Math.max(r.width,220)+'px';
+  pkDrop.classList.remove('hidden');
+}
+function pkElegir(i){
+  const input = pkInput; if(!input) return;
+  const cfg = input._pk;
+  const fin = o=>{ input.value = o.label; input.dataset.id = o.id; input.dispatchEvent(new CustomEvent('pick', {detail:o})); };
+  if(i<pkOps.length){ const o = pkOps[i]; pkCerrar(); fin(o); }
+  else if(cfg.agregar){ const txt = input.value.trim(); pkCerrar(); cfg.agregar(txt, fin); }
+}
+function pickerInit(input, cfg){
+  if(!pkDrop){
+    pkDrop = document.createElement('div'); pkDrop.className = 'pk-drop hidden'; document.body.appendChild(pkDrop);
+    pkDrop.addEventListener('mousedown', e=>{ const op = e.target.closest('.pk-op'); if(!op) return; e.preventDefault(); pkElegir(parseInt(op.dataset.i,10)); });
+    window.addEventListener('scroll', e=>{ if(pkInput && !(e.target && e.target.closest && e.target.closest('.pk-drop'))) pkCerrar(); }, true);
+  }
+  input._pk = cfg;
+  input.setAttribute('autocomplete','off');
+  input.addEventListener('focus', ()=>{ pkInput = input; pkIx = 0; pkPintar(); });
+  input.addEventListener('input', ()=>{
+    // si lo escrito coincide exacto con una opción, queda elegida; si no, se borra la elección
+    const t = normalize(input.value).trim(), o = cfg.opciones().find(o=>normalize(o.label).trim()===t);
+    input.dataset.id = o ? o.id : '';
+    input.dispatchEvent(new CustomEvent('pick', {detail:o||null}));
+    pkInput = input; pkIx = 0; pkPintar();
+  });
+  input.addEventListener('keydown', e=>{
+    if(pkInput!==input || pkDrop.classList.contains('hidden')) return;
+    const n = pkDrop.querySelectorAll('.pk-op').length;
+    if(e.key==='ArrowDown'){ e.preventDefault(); pkIx = Math.min(pkIx+1, n-1); pkPintar(); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); pkIx = Math.max(pkIx-1, 0); pkPintar(); }
+    else if(e.key==='Enter' && n && input.value.trim()){ e.preventDefault(); pkElegir(pkIx); } // sigue al formulario: en Telas/Arreglos, Enter pasa al casillero siguiente
+    else if(e.key==='Escape' || e.key==='Tab'){ pkCerrar(); }
+  });
+  input.addEventListener('blur', ()=>setTimeout(()=>{ if(pkInput===input) pkCerrar(); }, 150));
+}
+function pickerItem(input, tipo){
+  pickerInit(input, {
+    opciones: ()=>stockItems(tipo).map(it=>({id:it.id, label:it.nombre, sub:STOCK_TIPO_TXT[it.tipo]+' · '+(it.unidad==='u'?'unidades':'metros')})),
+    textoAgregar: t=>`Agregar "${t}" como ${tipo==='avio' ? 'avío' : (tipo==='tela' ? 'tela' : 'tela o avío')} nuevo`,
+    agregar: (t, listo)=>stockNuevoItem(t, tipo||'tela', it=>listo({id:it.id, label:it.nombre}))
+  });
+  if(input.dataset.id){ const it = stockItem(input.dataset.id); if(it) input.value = it.nombre; }
+}
+function pickerColor(input){
+  pickerInit(input, {
+    opciones: ()=>stockColores().map(c=>({id:c, label:c})),
+    textoAgregar: t=>`Agregar el color "${capitalizar(t)}"`,
+    agregar: (t, listo)=>{ const n = stockNuevoColor(t); if(n) listo({id:n, label:n}); }
+  });
+}
+function stockNuevoColor(txt){
+  const nombre = capitalizar(txt); if(!nombre) return '';
+  const ya = stockColorCanon(nombre); if(ya) return ya;
+  const ref = db.collection('stock').doc(), data = {kind:'color', nombre, createdAt:Date.now()};
+  stockGuardarLocal(ref.id, data);
+  ref.set(data).catch(err=>{ console.error(err); alert('No se pudo guardar el color. Revisá la consola.'); });
+  markSaving();
+  return nombre;
+}
+// Tela/avío nuevo: nombre, tipo y si se cuenta en metros o unidades (muestra las parecidas para no duplicar)
+let stockItemListo = null;
+function stockParecidas(nombre){
+  const t = normalize(nombre).trim(); if(t.length<3) return [];
+  const p1 = t.split(/\s+/)[0];
+  return stockItems().filter(it=>{ const n = normalize(it.nombre).trim(); return n!==t && (n.includes(t) || t.includes(n) || (p1.length>=4 && n.split(/\s+/)[0].slice(0,4)===p1.slice(0,4))); }).slice(0,5);
+}
+function stockNuevoItem(nombre, tipo, listo){
+  stockItemListo = listo;
+  document.getElementById('si-nombre').value = capitalizar(nombre);
+  document.getElementById('si-tipo').value = tipo==='avio' ? 'avio' : 'tela';
+  document.getElementById('si-unidad').value = tipo==='avio' ? 'u' : 'm';
+  stockItemPintar();
+  openModal('modal-stock-item');
+  setTimeout(()=>document.getElementById('si-nombre').focus(), 30);
+}
+function stockItemPintar(){
+  const tipo = document.getElementById('si-tipo').value, uni = document.getElementById('si-unidad').value;
+  document.querySelectorAll('#modal-stock-item [data-tipo]').forEach(s=>s.classList.toggle('sel', s.dataset.tipo===tipo));
+  document.querySelectorAll('#modal-stock-item [data-uni]').forEach(s=>s.classList.toggle('sel', s.dataset.uni===uni));
+  const par = stockParecidas(document.getElementById('si-nombre').value);
+  document.getElementById('si-parecidas').innerHTML = par.length ? 'Ya hay parecidas: '+par.map(it=>`<a onclick="stockItemUsar('${esc(it.id)}')">${esc(it.nombre)}</a>`).join(', ')+' (tocá una para usarla)' : '';
+}
+function stockItemSet(campo, v){ document.getElementById(campo).value = v; if(campo==='si-tipo') document.getElementById('si-unidad').value = v==='avio' ? 'u' : 'm'; stockItemPintar(); }
+function stockItemUsar(id){ const it = stockItem(id); closeModal('modal-stock-item'); if(it && stockItemListo) stockItemListo(it); stockItemListo = null; }
+function stockItemCrear(){
+  const nombre = capitalizar(document.getElementById('si-nombre').value);
+  if(!nombre){ alert('Escribí el nombre.'); return; }
+  const tipo = document.getElementById('si-tipo').value==='avio' ? 'avio' : 'tela', unidad = document.getElementById('si-unidad').value==='u' ? 'u' : 'm';
+  const ya = stockItems().find(it=>normalize(it.nombre).trim()===normalize(nombre).trim() && it.tipo===tipo);
+  if(ya){ stockItemUsar(ya.id); return; }
+  const ref = db.collection('stock').doc(), data = {kind:'item', nombre, tipo, unidad, createdAt:Date.now()};
+  stockGuardarLocal(ref.id, data); stockRefrescar();
+  ref.set(data).catch(err=>{ console.error(err); alert('No se pudo guardar. Revisá la consola.'); });
+  markSaving();
+  stockItemUsar(ref.id);
+}
+
+/* ---- Telas/Arreglos: cada línea de telas es para una clienta o para el showroom; tela y color salen de la lista ---- */
+function egStockUI(row){
+  const telas = row.querySelector('.eg-tipo').value==='Telas';
+  row.classList.toggle('modo-tela', telas);
+  const sr = telas && row.dataset.dest==='showroom';
+  row.classList.toggle('dest-sr', sr);
+  row.querySelectorAll('.eg-dest-w span').forEach(s=>s.classList.toggle('sel', s.dataset.d===(sr ? 'showroom' : 'clienta')));
+  egSyncDetalle(row);
+}
+function egSyncDetalle(row){
+  if(!row.classList.contains('modo-tela')) return;
+  const itEl = row.querySelector('.eg-item'), it = stockItem(itEl.dataset.id), col = row.querySelector('.eg-color').value.trim();
+  row.querySelector('.eg-detalle').value = it ? it.nombre+(col ? ' '+col.toLowerCase() : '') : itEl.value.trim();
+  egDevPintar(row);
+  egResumen(row);
+}
+function egSetDest(row, d){
+  if(row.dataset.dest===d) return;
+  row.dataset.dest = d;
+  const cod = row.querySelector('.eg-codigo'), cli = row.querySelector('.eg-clienta');
+  if(d==='showroom'){ cod.value = ''; resolverCodigoEgreso(row); cli.value = 'Showroom'; }
+  else if(cli.value==='Showroom') cli.value = '';
+  egStockUI(row);
+}
+function egDevPintar(row){
+  const w = row.querySelector('.eg-devw'); if(!w) return;
+  if(!row.classList.contains('modo-tela') || row.classList.contains('dest-sr')){ w.innerHTML = ''; return; }
+  const dev = row._dev && row._dev.cant>0 ? row._dev : null, it = stockItem(row.querySelector('.eg-item').dataset.id);
+  w.innerHTML = `<a class="eg-dev-a">Pasar a showroom</a>`+(dev ? `<span>${fmtCant(dev.cant)} ${stockUnidad(it)} pasó al showroom${dev.fecha?' el '+fmtDate2(dev.fecha):''}</span>` : '');
+}
+// Validación y campos de stock de una línea de telas al guardar
+function egStockLinea(r){
+  const itEl = r.querySelector('.eg-item'), itemId = itEl.dataset.id||'', txt = itEl.value.trim();
+  const colTxt = r.querySelector('.eg-color').value.trim(), sr = r.dataset.dest==='showroom';
+  if(!itemId){
+    if(!sr && r.dataset.legacy && txt===r.dataset.legacyDet && !(r._dev && r._dev.cant>0)) return {campos:{}}; // línea de antes del stock, sin tocar
+    return {error: txt ? `"${txt}" no está en la lista de telas: elegila de la lista o agregala con "+".` : 'Elegí la tela de la lista (o agregala con "+").'};
+  }
+  const color = stockColorCanon(colTxt);
+  if(color===null) return {error:`El color "${colTxt}" no está en la lista: elegilo o agregalo con "+".`};
+  const campos = {itemId, color};
+  if(sr) campos.destino = 'showroom';
+  else if(r._dev && r._dev.cant>0){ campos.devuelto = Math.min(r._dev.cant, numDec(r.querySelector('.eg-cant').value)||0); campos.devueltoFecha = r._dev.fecha||todayISO(); }
+  return {campos};
+}
+// Aviso al abrir un registro del que ya se usó tela del showroom (opción A: se puede corregir y todo se recalcula)
+function egStockAviso(){
+  const el = document.getElementById('eg-stock-aviso'); if(!el) return;
+  const id = document.getElementById('eg-id').value;
+  const u = id && !document.getElementById('modal-egreso').classList.contains('hidden') ? (stockCalc().usado[id]||0) : 0;
+  el.textContent = u>0 ? 'Ya se usó tela del showroom de este registro en costos de clientas: si lo cambiás o lo borrás, el stock y esos costos se recalculan solos.' : '';
+  el.classList.toggle('hidden', !(u>0));
+}
+// "Pasar a showroom": una línea de una clienta que al final no se usó (toda o una parte) suma al stock al precio de esa compra
+let sdRow = null, stockModalesListos = false;
+// los buscadores de las ventanitas de stock se arman la primera vez que se abren (las ventanas están al final de la página)
+function stockModalesInit(){
+  if(stockModalesListos) return; stockModalesListos = true;
+  pickerItem(document.getElementById('sd-item'), 'tela'); pickerColor(document.getElementById('sd-color'));
+  pickerItem(document.getElementById('sa-item'), ''); pickerColor(document.getElementById('sa-color'));
+  attachMoneyInput(document.getElementById('sa-valor'));
+}
+function openStockDev(row){
+  stockModalesInit();
+  sdRow = row;
+  const it = row.querySelector('.eg-item'), cant = numDec(row.querySelector('.eg-cant').value)||0;
+  if(!(cant>0)){ alert('Completá primero la cantidad de la línea.'); return; }
+  const cli = row.querySelector('.eg-clienta').value.trim(), cod = row.querySelector('.eg-codigo').value.trim();
+  document.getElementById('sd-linea').textContent = [cod, cli].filter(Boolean).join(' ')+' · '+(row.querySelector('.eg-detalle').value.trim()||'(sin detalle)')+' · '+fmtCant(cant)+' a '+(row.querySelector('.eg-valor').value.trim() ? '$'+row.querySelector('.eg-valor').value.trim() : '$0');
+  const si = document.getElementById('sd-item'), sc = document.getElementById('sd-color');
+  si.dataset.id = it.dataset.id||''; si.value = it.dataset.id ? it.value : '';
+  sc.value = row.querySelector('.eg-color').value;
+  document.getElementById('sd-cant').value = fmtCant(row._dev && row._dev.cant>0 ? row._dev.cant : cant);
+  document.getElementById('sd-max').textContent = 'de '+fmtCant(cant);
+  openModal('modal-stock-dev');
+}
+function stockDevGuardar(){
+  const row = sdRow; if(!row) return;
+  const cantLinea = numDec(row.querySelector('.eg-cant').value)||0, pasan = numDec(document.getElementById('sd-cant').value)||0;
+  const si = document.getElementById('sd-item'), colTxt = document.getElementById('sd-color').value.trim();
+  if(pasan>cantLinea+1e-9){ alert('No pueden pasar más de '+fmtCant(cantLinea)+'.'); return; }
+  if(pasan>0 && !si.dataset.id){ alert('Elegí la tela de la lista (o agregala con "+"), así se suma al stock.'); return; }
+  const color = stockColorCanon(colTxt);
+  if(color===null){ alert(`El color "${colTxt}" no está en la lista: elegilo o agregalo con "+".`); return; }
+  if(si.dataset.id){ const it = row.querySelector('.eg-item'); it.dataset.id = si.dataset.id; it.value = si.value; row.querySelector('.eg-color').value = color||''; }
+  row._dev = pasan>0 ? {cant:pasan, fecha:(row._dev && row._dev.fecha) || todayISO()} : {cant:0, fecha:''};
+  closeModal('modal-stock-dev');
+  egStockUI(row);
+  saveEgreso();
+}
+
+/* ---- Costos de una prenda: "+ Tela de showroom" / "+ Avío de showroom" (sale del stock al costo real) ---- */
+let costosStockOrig = [], costoTmpN = 0;
+function costoEsStock(c){ return !!(c && (c.salidaId || c.tipo==='Tela showroom' || c.tipo==='Avío showroom')); }
+function addCostoStockRow(c){
+  c = c||{};
+  const tipoItem = c.tipo==='Avío showroom' ? 'avio' : 'tela';
+  const cont = document.getElementById('costos-container');
+  const row = document.createElement('div');
+  row.className = 'costo-row costo-row-stock';
+  row.dataset.tipo = tipoItem==='avio' ? 'Avío showroom' : 'Tela showroom';
+  row.dataset.salidaId = c.salidaId||'';
+  row.dataset.tmp = c.salidaId || ('nuevo'+(++costoTmpN));
+  row.innerHTML = `
+    <div class="field co-tipo-wrap"><div class="co-st-tipo">${row.dataset.tipo}</div></div>
+    <div class="field co-detalle-wrap co-st-det"><input class="co-st-item" placeholder="${tipoItem==='avio'?'Avío':'Tela'}"><input class="co-st-color" placeholder="Color"></div>
+    <div class="field co-cant-wrap"><input class="co-cant" placeholder="Cant." inputmode="decimal" value="${esc(c.cant ? String(c.cant).replace('.',',') : '')}"></div>
+    <div class="field co-valor-wrap"><input class="co-valor" readonly tabindex="-1"></div>
+    <div class="field co-total-wrap"><input class="co-total" readonly tabindex="-1"></div>
+    <div class="rm-row">✕</div>`;
+  const nota = document.createElement('div'); nota.className = 'co-st-nota'; row._nota = nota;
+  cont.appendChild(row); cont.appendChild(nota);
+  const ii = row.querySelector('.co-st-item'), ic = row.querySelector('.co-st-color');
+  ii.dataset.id = c.itemId||''; ic.value = c.color||'';
+  pickerItem(ii, tipoItem); pickerColor(ic);
+  [ii, ic].forEach(el=>el.addEventListener('pick', ()=>recalcCostosTotals()));
+  row.querySelector('.co-cant').addEventListener('input', ()=>recalcCostosTotals());
+  row.querySelector('.rm-row').addEventListener('click', ()=>{ row.remove(); nota.remove(); recalcCostosTotals(); });
+  recalcCostosTotals();
+  if(!c.itemId) setTimeout(()=>ii.focus(), 30);
+}
+// Recalcula unitario, total y la nota de cada línea del showroom (como si ya estuviera guardado) y devuelve la suma
+function costosStockPreview(){
+  const rows = [...document.querySelectorAll('#costos-container .costo-row-stock')];
+  if(!rows.length && !costosStockOrig.length) return 0;
+  const override = {}; costosStockOrig.forEach(id=>{ override[id] = null; });
+  const extra = [];
+  rows.forEach(r=>{
+    const itemId = r.querySelector('.co-st-item').dataset.id||'', colTxt = r.querySelector('.co-st-color').value.trim();
+    const color = stockColorCanon(colTxt)||'', cant = numDec(r.querySelector('.co-cant').value)||0;
+    r._st = {itemId, color, cant}; r._res = null;
+    if(!itemId || !(cant>0)) return;
+    if(r.dataset.salidaId) override[r.dataset.salidaId] = {itemId, color, cant}; else extra.push({id:r.dataset.tmp, itemId, color, cant});
+  });
+  const calc = stockCalc({override, extra});
+  let suma = 0;
+  rows.forEach(r=>{
+    const s = r._st, v = r.querySelector('.co-valor'), t = r.querySelector('.co-total');
+    const res = s.itemId && s.cant>0 ? calc.porSalida[r.dataset.tmp] : null;
+    if(!res){ v.value = ''; t.value = ''; r._nota.textContent = ''; r._nota.className = 'co-st-nota'; return; }
+    r._res = res; suma += res.total;
+    v.value = fmtMoney(Math.round(res.unit)) || '0'; t.value = fmtMoney(res.total) || '0';
+    const u = stockUnidad(stockItem(s.itemId)), k = calc.K[stockClave(s.itemId, s.color)], queda = k ? k.hay : 0;
+    const partes = res.partes.map(p=>`${fmtCant(p.cant)} ${u} de la compra del ${fmtDate2(p.fecha).slice(0,5)} a ${fmtARS(Math.round(p.unit))}`).join(' + ');
+    if(res.falta>0){
+      r._nota.className = 'co-st-nota err';
+      r._nota.textContent = (partes ? 'Sale del stock: '+partes+'. ' : '')+`En el stock ${res.partes.length ? 'no alcanzaba' : 'no había'} (faltan ${fmtCant(res.falta)} ${u}): se carga igual y el stock queda en ${fmtCant(queda)} ${u}, revisar.`;
+    } else {
+      r._nota.className = 'co-st-nota';
+      r._nota.textContent = 'Sale del stock, primero lo más viejo: '+partes+' · quedan '+fmtCant(queda)+' '+u;
+    }
+  });
+  return suma;
+}
+// Al guardar Costos: arma las líneas del showroom para la prenda y las salidas del stock (o un mensaje de error)
+function costosStockAGuardar(){
+  costosStockPreview();
+  const costos = [], salidas = [];
+  for(const r of document.querySelectorAll('#costos-container .costo-row-stock')){
+    const ii = r.querySelector('.co-st-item'), itemId = ii.dataset.id||'', cant = numDec(r.querySelector('.co-cant').value)||0;
+    const colTxt = r.querySelector('.co-st-color').value.trim();
+    if(!itemId && !cant && !ii.value.trim()) continue; // línea vacía
+    if(!itemId) return {error:`Elegí ${r.dataset.tipo==='Avío showroom' ? 'el avío' : 'la tela'} del showroom de la lista.`};
+    if(!(cant>0)) return {error:'Completá la cantidad de '+stockNombre(itemId,'')+'.'};
+    const color = stockColorCanon(colTxt);
+    if(color===null) return {error:`El color "${colTxt}" no está en la lista: elegilo o agregalo con "+".`};
+    const sid = r.dataset.salidaId || db.collection('stock').doc().id, res = r._res;
+    costos.push({tipo:r.dataset.tipo, detalle:stockNombre(itemId, color), cant, valor: res ? Math.round(res.unit) : 0, total: res ? res.total : 0, salidaId:sid, itemId, color});
+    salidas.push({sid, nuevo:!r.dataset.salidaId, itemId, color, cant});
+  }
+  const quitadas = costosStockOrig.filter(id=>!salidas.some(s=>s.sid===id));
+  return {costos, salidas, quitadas};
+}
+// Costo real (recalculado) de una línea del showroom ya guardada
+function costoStockActual(c){ const r = c && c.salidaId ? stockCalc().porSalida[c.salidaId] : null; return r ? {total:r.total, valor:Math.round(r.unit)} : {total:c.total||0, valor:c.valor||0}; }
+
+/* ---- Pantalla Stock ---- */
+let stockFiltro = 'todo', stockMovsClave = '';
+function openStock(){
+  if(!puedeEditarEgresos()) return;
+  showScreen('stock');
+  document.getElementById('stock-body').innerHTML = '<tr><td colspan="6" class="sheet-empty">Cargando...</td></tr>';
+  stopLive('stock');
+  liveUnsubs['stock'] = [listenEgresos(), listenStock()];
+}
+function setStockFiltro(f){ stockFiltro = f; renderStock(); }
+function stockFilas(){
+  const calc = stockCalc(), q = normalize(document.getElementById('stock-buscar').value).trim();
+  return Object.values(calc.K).map(k=>({...k, it:stockItem(k.itemId)}))
+    .filter(k=> (stockFiltro==='todo' || (k.it && k.it.tipo===stockFiltro)) && (!q || normalize((k.it?k.it.nombre:'')+' '+k.color).includes(q)))
+    .sort((a,b)=> String(a.it?a.it.nombre:'').localeCompare(String(b.it?b.it.nombre:''),'es') || a.color.localeCompare(b.color,'es'));
+}
+function renderStock(){
+  document.querySelectorAll('#screen-stock [data-f]').forEach(s=>s.classList.toggle('sel', s.dataset.f===stockFiltro));
+  const filas = stockFilas(), body = document.getElementById('stock-body');
+  if(!filas.length){
+    body.innerHTML = `<tr><td colspan="6" class="sheet-empty">${stockAll.length || egresosAll.length ? 'No hay stock para mostrar.' : 'Cargando...'}<br><small>Se suma al cargar una compra de telas "para showroom", al pasar a showroom una tela que no se usó, o con "+ Cargar / ajustar stock".</small></td></tr>`;
+    document.getElementById('stock-total').textContent = '$0'; return;
+  }
+  body.innerHTML = filas.map(k=>{
+    const u = stockUnidad(k.it), cu = k.hay>0 ? k.valor/k.hay : k.ultimoUnit;
+    return `<tr>
+      <td class="st-nom">${esc(k.it ? k.it.nombre : '(sin nombre)')}${k.it && k.it.tipo==='avio' ? ' <span class="st-tag">avío</span>' : ''}</td>
+      <td>${esc(k.color||'—')}</td>
+      <td class="st-num${k.hay<0?' st-neg':''}">${fmtCant(k.hay)} ${u}</td>
+      <td class="st-num">${cu ? fmtARS(Math.round(cu)) : '—'}</td>
+      <td class="st-num st-val">${fmtARS(k.valor)}</td>
+      <td><a class="st-ver" onclick="openStockMovs('${esc(k.clave)}')">Ver</a></td></tr>`;
+  }).join('');
+  document.getElementById('stock-total').textContent = fmtARS(filas.reduce((t,k)=>t+k.valor,0));
+}
+function openStockMovs(clave){ stockMovsClave = clave; renderStockMovs(); openModal('modal-stock-movs'); }
+function renderStockMovs(){
+  const k = stockCalc().K[stockMovsClave];
+  if(!k){ document.getElementById('sm-body').innerHTML = '<tr><td colspan="6" class="sheet-empty">Sin movimientos.</td></tr>'; return; }
+  const it = stockItem(k.itemId), u = stockUnidad(it);
+  document.getElementById('sm-titulo').textContent = stockNombre(k.itemId, k.color);
+  const movs = k.lots.map(l=>({fecha:l.fecha, orden:l.orden, src:l.src, cant:l.cant, unit:l.unit, ajusteId:l.ajusteId, egresoId:l.egresoId}))
+    .concat(k.sal.map(s=>({fecha:s.fecha, orden:s.orden, src:s.src, cant:-s.cant, unit:s.unit, ajusteId:s.ajusteId})))
+    .sort((a,b)=> String(a.fecha).localeCompare(String(b.fecha)) || ((a.orden||0)-(b.orden||0)));
+  let queda = 0;
+  document.getElementById('sm-body').innerHTML = movs.map(m=>{
+    queda = Math.round((queda+m.cant)*100)/100;
+    const acc = m.ajusteId ? `<a class="st-x" title="Borrar este ajuste" onclick="borrarStockAjuste('${esc(m.ajusteId)}')">✕</a>` : (m.egresoId ? `<a class="st-ver" onclick="openEgresoModal('${esc(m.egresoId)}')">Abrir</a>` : '');
+    return `<tr><td>${fmtDate2(m.fecha)}</td><td>${esc(m.src)}</td><td class="st-num">${m.cant>0?'+':'−'}${fmtCant(Math.abs(m.cant))} ${u}</td><td class="st-num">${fmtARS(Math.round(m.unit||0))}</td><td class="st-num${queda<0?' st-neg':''}">${fmtCant(queda)}</td><td>${acc}</td></tr>`;
+  }).join('') || '<tr><td colspan="6" class="sheet-empty">Sin movimientos.</td></tr>';
+  document.getElementById('sm-resumen').innerHTML = `Hay <b>${fmtCant(k.hay)} ${u}</b> · valor <b>${fmtARS(k.valor)}</b>`;
+}
+function borrarStockAjuste(id){
+  if(!confirm('¿Borrar este ajuste de stock?')) return;
+  stockAll = stockAll.filter(s=>s.id!==id); stockRefrescar();
+  db.collection('stock').doc(id).delete().catch(err=>{ console.error(err); alert('No se pudo borrar. Revisá la consola.'); });
+  markSaving();
+}
+// Cargar o ajustar stock a mano (ej. lo que ya hay en el showroom, o cuando cuentan y no coincide)
+function openStockAjuste(clave){
+  stockModalesInit();
+  const k = clave ? stockCalc().K[clave] : null;
+  const si = document.getElementById('sa-item');
+  si.dataset.id = k ? k.itemId : ''; si.value = k ? (stockItem(k.itemId)||{}).nombre||'' : '';
+  document.getElementById('sa-color').value = k ? k.color : '';
+  document.getElementById('sa-cant').value = ''; document.getElementById('sa-valor').value = ''; document.getElementById('sa-nota').value = '';
+  document.getElementById('sa-fecha').value = todayISO();
+  setStockAjusteMov('entra');
+  openModal('modal-stock-ajuste');
+}
+function setStockAjusteMov(m){
+  document.getElementById('sa-mov').value = m;
+  document.querySelectorAll('#modal-stock-ajuste [data-mov]').forEach(s=>s.classList.toggle('sel', s.dataset.mov===m));
+  document.getElementById('sa-valor-w').style.visibility = m==='entra' ? '' : 'hidden';
+}
+function stockAjusteGuardar(){
+  const itemId = document.getElementById('sa-item').dataset.id||'', colTxt = document.getElementById('sa-color').value.trim();
+  const cant = numDec(document.getElementById('sa-cant').value)||0, entra = document.getElementById('sa-mov').value==='entra';
+  const valor = num(document.getElementById('sa-valor').value)||0, fecha = document.getElementById('sa-fecha').value || todayISO();
+  if(!itemId){ alert('Elegí la tela o el avío de la lista (o agregalo con "+").'); return; }
+  const color = stockColorCanon(colTxt);
+  if(color===null){ alert(`El color "${colTxt}" no está en la lista: elegilo o agregalo con "+".`); return; }
+  if(!(cant>0)){ alert('Completá la cantidad.'); return; }
+  if(entra && !document.getElementById('sa-valor').value.trim()){ alert('Completá el costo por metro/unidad (si no costó nada, poné 0).'); return; }
+  const ref = db.collection('stock').doc(), data = {kind:'ajuste', itemId, color, cant: entra ? cant : -cant, valor: entra ? valor : 0, fecha, nota:document.getElementById('sa-nota').value.trim(), createdAt:Date.now()};
+  stockGuardarLocal(ref.id, data); stockRefrescar();
+  ref.set(data).catch(err=>{ console.error(err); alert('No se pudo guardar. Revisá la consola.'); });
+  markSaving();
+  closeModal('modal-stock-ajuste');
+}
+async function exportarStockExcel(){
+  const filas = stockFilas();
+  if(!filas.length){ alert('No hay stock para exportar.'); return; }
+  try{
+    const ExcelJS = await cargarExcelJS();
+    const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Stock showroom');
+    ws.addRow(['Tipo','Tela / avío','Color','Hay','Unidad','Costo x unidad','Valor']);
+    filas.forEach(k=>{
+      const cu = k.hay>0 ? Math.round(k.valor/k.hay) : Math.round(k.ultimoUnit||0);
+      const r = ws.addRow([k.it ? STOCK_TIPO_TXT[k.it.tipo] : '', k.it ? k.it.nombre : '', k.color||'', k.hay, k.it && k.it.unidad==='u' ? 'unidades' : 'metros', cu, k.valor]);
+      [4,6,7].forEach(i=>{ const c = r.getCell(i); c.numFmt = Number.isInteger(c.value) ? '#,##0' : '#,##0.0#'; });
+      if(k.hay<0) r.getCell(4).font = {color:{argb:'FFB3261E'}};
+    });
+    ws.addRow([]);
+    const t = ws.addRow(['','Total stock','','','','', filas.reduce((s,k)=>s+k.valor,0)]);
+    t.getCell(2).font = {bold:true}; t.getCell(7).font = {bold:true}; t.getCell(7).numFmt = '#,##0';
+    const h = ws.getRow(1); h.height = 24;
+    h.eachCell(c=>{ c.font = {bold:true, color:{argb:'FFFFFFFF'}}; c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:'FF8A6D2F'}}; c.alignment = {horizontal:'center', vertical:'middle'}; });
+    [8,26,14,10,11,15,14].forEach((w,i)=>{ ws.getColumn(i+1).width = w; });
+    ws.views = [{state:'normal', showGridLines:true, activeCell:'A1'}];
+    const buf = await wb.xlsx.writeBuffer();
+    const url = URL.createObjectURL(new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const a = document.createElement('a'); a.href = url; a.download = `stock-showroom-${todayISO()}.xlsx`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 5000);
+  }catch(e){ console.error(e); alert('No se pudo generar el Excel. Revisá la conexión a internet e intentá de nuevo.'); }
+}
+
 let exceljsPromesa = null;
 function cargarExcelJS(){
   if(window.ExcelJS) return Promise.resolve(window.ExcelJS);
@@ -4396,6 +5016,7 @@ function listenEgresos(){
     if(snapIncierto(snap)) return;
     egresosAll = snap.docs.map(d=>({id:d.id,...d.data()}));
     try{ refrescarCostosFijos(); }catch(e){ console.error(e); }
+    stockRefrescar();
     if(!document.getElementById('screen-egresos-sheet').classList.contains('hidden')) renderSheetSeguro('egresos');
     if(!document.getElementById('screen-gastos-sheet').classList.contains('hidden')) renderSheetSeguro('gastos');
   }, err=>{ console.error('Error cargando egresos:', err);
@@ -4419,7 +5040,7 @@ function openEgresosSheet(){
   document.getElementById('egresos-sheet-body').innerHTML = '<tr><td colspan="12" class="sheet-empty">Cargando...</td></tr>';
   document.getElementById('egresos-footer').innerHTML = '';
   stopLive('egresos-sheet');
-  liveUnsubs['egresos-sheet'] = [listenEgresos()];
+  liveUnsubs['egresos-sheet'] = [listenEgresos(), listenStock()];
 }
 function egColText(e, col){
   const L = e.lineas||[];
@@ -4623,7 +5244,8 @@ document.getElementById('eg-lineas').addEventListener('click', e=>{
   sel.dispatchEvent(new Event('change',{bubbles:true}));
 });
 document.getElementById('eg-lineas').addEventListener('change', e=>{ if(e.target.classList.contains('eg-tipo')) egPintaTipo(e.target); });
-function egAplicarTipo(row, inferir){
+function egAplicarTipo(row, inferir){ egAplicarTipo0(row, inferir); if(row.querySelector('.eg-item')) egStockUI(row); }
+function egAplicarTipo0(row, inferir){
   const modo = egModo(), sel = row.querySelector('.eg-tipo'), wrap = sel.closest('.eg-tp');
   const actual = sel.value;
   sel.innerHTML = egTipoOptions(modo);
@@ -4708,18 +5330,33 @@ function addEgresoLinea(l){
       <div class="rm-row" title="Quitar">✕</div>
     </div>
     <div class="eg-body">
+      <div class="field eg-dest"><label>Para</label><div class="eg-dest-w"><span data-d="clienta">Clienta</span><span data-d="showroom">Showroom</span></div></div>
+      <div class="field eg-tela"><label>Tela</label><input class="eg-item" placeholder="Tela / avío"></div>
+      <div class="field eg-col"><label>Color</label><input class="eg-color" placeholder="Color"></div>
       <div class="field eg-det"><label>Detalle</label><input class="eg-detalle" placeholder="Detalle" value="${esc(l.detalle||'')}"></div>
       <div class="field eg-tp"><label>Tipo</label><select class="eg-tipo"></select><div class="eg-sw n" title="N = Nuevo · A = Arreglo"><span title="Nuevo">N</span><span title="Arreglo">A</span></div></div>
       <div class="field eg-c"><label>Cant.</label><input class="eg-cant" placeholder="Cant." inputmode="decimal" value="${esc(String(l.cant==null?'':l.cant).replace('.',','))}"></div>
       <div class="field eg-v"><label>Unitario</label><input class="eg-valor" placeholder="Unit. $" inputmode="numeric" value="${l.valor===0 ? '0' : fmtMoney(l.valor)}"></div>
       <div class="field eg-t"><label>Total</label><input class="eg-total" placeholder="Total $" inputmode="numeric" value="${l.total!=null && l.total!=='' ? (Number(l.total)===0 ? '0' : fmtMoney(l.total)) : (l.valor!=null && l.valor!=='' && l.cant ? (egLineaSubtotal(l)===0 ? '0' : fmtMoney(egLineaSubtotal(l))) : '')}"></div>
     </div>
-    <div class="eg-stat"></div>`;
+    <div class="eg-stat"></div>
+    <div class="eg-devw"></div>`;
   document.getElementById('eg-lineas').appendChild(row);
-  row.querySelector('.eg-res').addEventListener('click', ()=>{ egAbrir(row); const d=row.querySelector('.eg-detalle'); d.focus(); });
+  // stock del showroom: para clienta o para showroom; tela y color de la lista; lo que se pasó a showroom
+  row.dataset.dest = l.destino==='showroom' ? 'showroom' : 'clienta';
+  row._dev = {cant:numDec(l.devuelto)||0, fecha:l.devueltoFecha||''};
+  row.dataset.legacy = (Object.keys(l).length && !l.itemId) ? '1' : ''; row.dataset.legacyDet = row.dataset.legacy ? (l.detalle||'') : '';
+  { const ii = row.querySelector('.eg-item'), ic = row.querySelector('.eg-color');
+    ii.dataset.id = l.itemId||''; ii.value = l.itemId ? ((stockItem(l.itemId)||{}).nombre || l.detalle || '') : (l.detalle||''); ic.value = l.color||'';
+    pickerItem(ii, ''); pickerColor(ic);
+    [ii, ic].forEach(el=>el.addEventListener('pick', ()=>egSyncDetalle(row)));
+    row.querySelectorAll('.eg-dest-w span').forEach(sp=>sp.addEventListener('click', ()=>egSetDest(row, sp.dataset.d)));
+    row.querySelector('.eg-devw').addEventListener('click', e=>{ if(e.target.closest('.eg-dev-a')) openStockDev(row); }); }
+  row.querySelector('.eg-res').addEventListener('click', ()=>{ egAbrir(row); const d=row.querySelector(row.classList.contains('modo-tela') ? '.eg-item' : '.eg-detalle'); d.focus(); });
   const tipo = row.querySelector('.eg-tipo');
   tipo.innerHTML = egTipoOptions(egModo());
   tipo.value = provNorm(l.proveedor) || (egModo()==='telas' ? 'Telas' : 'Rufina nuevo');
+  tipo.addEventListener('change', ()=>egStockUI(row));
   egAplicarTipo(row,false);
   if(l.cant==null || l.cant==='') egCantRufina(row);
   if(l.codigo) row.querySelector('.eg-clienta').tabIndex = -1;
@@ -4821,7 +5458,7 @@ document.getElementById('eg-lineas').addEventListener('keydown', e=>{
     egNuevaLinea(); return;
   }
   const avanzar = ()=>{
-    const orden = ['.eg-codigo','.eg-clienta','.eg-prenda-sel','.eg-detalle','.eg-cant','.eg-valor'].map(q=>row.querySelector(q)).filter(x=>x && x.offsetParent!==null && x.tabIndex>=0 && !x.readOnly);
+    const orden = ['.eg-codigo','.eg-clienta','.eg-prenda-sel','.eg-item','.eg-color','.eg-detalle','.eg-cant','.eg-valor'].map(q=>row.querySelector(q)).filter(x=>x && x.offsetParent!==null && x.tabIndex>=0 && !x.readOnly);
     const i = orden.indexOf(el); const sig = orden[i+1];
     if(sig){ sig.focus(); if(sig.select && sig.tagName==='INPUT') sig.select(); }
   };
@@ -4864,6 +5501,7 @@ function openEgresoModal(id){
   pintarMetodoBotones(document.getElementById('eg-medio'));
   // al editar un registro de una sola línea, se abre directamente esa línea
   const ls = document.querySelectorAll('#eg-lineas .eg-line'); if(ls.length===1) egAbrir(ls[0]);
+  setTimeout(egStockAviso, 0);
   document.getElementById('eg-delete-row').classList.toggle('hidden', !e);
   openModal('modal-egreso');
 }
@@ -4901,6 +5539,12 @@ async function saveEgreso(){
       const lin = {codigo, clienta, prenda, proveedor, detalle, cant, valor};
       if(r.dataset.ultimo==='total' && totalTxt) lin.total = num(totalTxt); // cargado por total: se guarda exacto
       if(ventaId){ lin.ventaId = ventaId; lin.clienteId = clienteId; lin.prendaIdx = parseInt(sel.value,10); }
+      if(proveedor==='Telas'){
+        const st = egStockLinea(r);
+        if(st.error){ egAbrir(r); alert(st.error); return; }
+        Object.assign(lin, st.campos);
+        if(lin.destino==='showroom'){ lin.codigo = ''; lin.clienta = 'Showroom'; lin.prenda = ''; delete lin.ventaId; delete lin.clienteId; delete lin.prendaIdx; }
+      }
       lineas.push(lin);
     }
     if(!lineas.length){ alert('Cargá al menos una línea con proveedor, cantidad y precio.'); return; }
@@ -4927,7 +5571,8 @@ async function saveEgreso(){
 }
 function deleteEgreso(){
   const id = document.getElementById('eg-id').value; if(!id || !puedeEditarEgresos()) return;
-  if(!confirm('¿Eliminar este registro? Su costo también se va a quitar de la planilla de Ventas.')) return;
+  const usado = stockCalc().usado[id]||0;
+  if(!confirm('¿Eliminar este registro? Su costo también se va a quitar de la planilla de Ventas.'+(usado>0 ? '\n\nYa se usó tela del showroom de este registro en costos de clientas: el stock y esos costos se van a recalcular.' : ''))) return;
   closeModal('modal-egreso');
   db.collection('egresos').doc(id).delete().catch(err=>{ console.error(err); alert('No se pudo eliminar. Revisá la consola.'); });
   markSaving();
@@ -5466,5 +6111,63 @@ fitSheetTables();
   </div>
 </div>
 <div id="foto-viewer" class="foto-viewer hidden" onclick="cerrarVisorFoto()"><img id="foto-viewer-img" alt=""><div class="fv-nav fv-prev" onclick="event.stopPropagation();visorFotoMover(-1)">‹</div><div class="fv-nav fv-next" onclick="event.stopPropagation();visorFotoMover(1)">›</div><div class="fv-close">×</div></div>
+<!-- ============ STOCK DEL SHOWROOM: tela/avío nuevo, pasar a showroom, movimientos y ajustes ============ -->
+<div id="modal-stock-dev" class="modal-overlay hidden">
+  <div class="modal stm" style="max-width:480px">
+    <button class="modal-close" onclick="closeModal('modal-stock-dev')">✕</button>
+    <h2>Pasar a showroom</h2>
+    <div class="stm-sub">Tela que al final no se usó para esta clienta (toda o una parte): suma al stock al precio de esta compra y se descuenta de los costos de la clienta.</div>
+    <div class="stm-linea" id="sd-linea"></div>
+    <div class="stm-row">
+      <div class="stm-f" style="flex:2"><label>Tela</label><input id="sd-item" placeholder="Tela de la lista"></div>
+      <div class="stm-f" style="flex:1"><label>Color</label><input id="sd-color" placeholder="Color"></div>
+      <div class="stm-f" style="flex:0 0 74px"><label>Pasan</label><input id="sd-cant" inputmode="decimal" style="text-align:right"><small id="sd-max"></small></div>
+    </div>
+    <div class="stm-save"><button class="btn" onclick="stockDevGuardar()">Pasar y guardar</button></div>
+  </div>
+</div>
+<div id="modal-stock-movs" class="modal-overlay hidden">
+  <div class="modal stm" style="max-width:680px">
+    <button class="modal-close" onclick="closeModal('modal-stock-movs')">✕</button>
+    <h2 id="sm-titulo">Movimientos</h2>
+    <div class="stm-sub" id="sm-resumen"></div>
+    <div style="overflow-x:auto"><table class="stock-table"><thead><tr><th>Fecha</th><th>Movimiento</th><th class="st-num">Cant.</th><th class="st-num">Precio</th><th class="st-num">Queda</th><th></th></tr></thead><tbody id="sm-body"></tbody></table></div>
+    <div style="margin-top:12px"><a class="stm-link" onclick="openStockAjuste(stockMovsClave)">+ Ajuste de stock</a></div>
+  </div>
+</div>
+<div id="modal-stock-ajuste" class="modal-overlay hidden">
+  <div class="modal stm" style="max-width:520px">
+    <button class="modal-close" onclick="closeModal('modal-stock-ajuste')">✕</button>
+    <h2>Cargar / ajustar stock</h2>
+    <div class="stm-sub">Para cargar lo que ya hay en el showroom, o corregir cuando cuentan y no coincide.</div>
+    <input type="hidden" id="sa-mov" value="entra">
+    <div class="stm-row">
+      <div class="stm-f" style="flex:2"><label>Tela / avío</label><input id="sa-item" placeholder="De la lista"></div>
+      <div class="stm-f" style="flex:1"><label>Color</label><input id="sa-color" placeholder="Color"></div>
+    </div>
+    <div class="stm-row">
+      <div class="stm-f" style="flex:0 0 auto"><label>Movimiento</label><div class="stm-words"><span data-mov="entra" onclick="setStockAjusteMov('entra')">Entra</span><span data-mov="sale" onclick="setStockAjusteMov('sale')">Sale</span></div></div>
+      <div class="stm-f" style="flex:0 0 70px"><label>Cant.</label><input id="sa-cant" inputmode="decimal" style="text-align:right"></div>
+      <div class="stm-f" style="flex:0 0 110px" id="sa-valor-w"><label>Costo x m / u</label><input id="sa-valor" inputmode="numeric" style="text-align:right"></div>
+      <div class="stm-f" style="flex:0 0 130px"><label>Fecha</label><input id="sa-fecha" type="date"></div>
+    </div>
+    <div class="stm-f"><label>Nota</label><input id="sa-nota" placeholder="Ej. stock inicial, conteo de diciembre"></div>
+    <div class="stm-save"><button class="btn" onclick="stockAjusteGuardar()">Guardar</button></div>
+  </div>
+</div>
+<div id="modal-stock-item" class="modal-overlay hidden">
+  <div class="modal stm" style="max-width:440px">
+    <button class="modal-close" onclick="closeModal('modal-stock-item')">✕</button>
+    <h2>Tela / avío nuevo</h2>
+    <input type="hidden" id="si-tipo" value="tela"><input type="hidden" id="si-unidad" value="m">
+    <div class="stm-f"><label>Nombre</label><input id="si-nombre" placeholder="Ej. Tul bordado" oninput="stockItemPintar()" onkeydown="if(event.key==='Enter'){event.preventDefault();stockItemCrear()}"></div>
+    <div class="stm-par" id="si-parecidas"></div>
+    <div class="stm-row">
+      <div class="stm-f"><label>Es</label><div class="stm-words"><span data-tipo="tela" onclick="stockItemSet('si-tipo','tela')">Tela</span><span data-tipo="avio" onclick="stockItemSet('si-tipo','avio')">Avío</span></div></div>
+      <div class="stm-f"><label>Se cuenta en</label><div class="stm-words"><span data-uni="m" onclick="stockItemSet('si-unidad','m')">Metros</span><span data-uni="u" onclick="stockItemSet('si-unidad','u')">Unidades</span></div></div>
+    </div>
+    <div class="stm-save"><button class="btn" onclick="stockItemCrear()">Crear</button></div>
+  </div>
+</div>
 </body>
 </html>
