@@ -697,6 +697,7 @@ body.role-admin .doctype-btns button.pago{display:block}
 .sheet-client-link{font-size:10.5px;font-weight:600;letter-spacing:.05em}
 .eg-res .r-cli{font-size:.92em;letter-spacing:.05em}
 #modal-egreso .eg-clienta{letter-spacing:.04em}
+#modal-egreso .eg-clienta::placeholder{text-transform:none;letter-spacing:0}
 /* ====== Nueva venta / presupuesto (dic 2026): líneas en vez de cuadros, mismo estilo que Nueva clienta ====== */
 #modal-doc input,#modal-doc select,#modal-doc textarea{border:none;border-bottom:1px solid #ddd5c4;border-radius:0;background:transparent;transition:border-color .2s}
 #modal-doc input:focus,#modal-doc select:focus,#modal-doc textarea:focus{outline:none;border-bottom-color:#a8823f}
@@ -938,8 +939,14 @@ body.role-limited .export-wrap{display:none}
 #modal-egreso .eg-line .eg-dest,#modal-egreso .eg-line .eg-tela,#modal-egreso .eg-line .eg-col,#modal-egreso .eg-line .eg-devw{display:none!important}
 #modal-egreso .eg-line.modo-tela .eg-det{display:none}
 #modal-egreso .eg-line.abierta.modo-tela .eg-dest,#modal-egreso .eg-line.abierta.modo-tela .eg-tela,#modal-egreso .eg-line.abierta.modo-tela .eg-col{display:flex!important}
-#modal-egreso .eg-dest-sel{border:none;border-bottom:1.5px solid #c9a96a;background:transparent;font-family:inherit;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#3a352c;padding:6px 14px 5px 0;cursor:pointer;width:100%;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8a6d2f 50%),linear-gradient(135deg,#8a6d2f 50%,transparent 50%);background-position:calc(100% - 7px) 55%,calc(100% - 3px) 55%;background-size:4px 4px,4px 4px;background-repeat:no-repeat;border-radius:0;height:auto}
-#modal-egreso .eg-dest-sel:focus{outline:none;border-bottom-color:#8a6d2f}
+#modal-egreso .eg-dest-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;background:transparent;border:none;border-bottom:1.5px solid #c9a96a;border-radius:0;padding:6px 2px 5px 0;margin:0;font-family:inherit;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#3a352c;cursor:pointer;box-shadow:none;height:auto;line-height:1.3}
+#modal-egreso .eg-dest-btn:hover,#modal-egreso .eg-dest-btn:focus{background:transparent;color:#8a6d2f;outline:none}
+#modal-egreso .eg-dest-btn i{width:6px;height:6px;border-right:1.5px solid #8a6d2f;border-bottom:1.5px solid #8a6d2f;transform:rotate(45deg) translateY(-2px);flex:none}
+.dd-dest .pk-op{font-size:13px;padding:9px 12px}
+.dd-dest .pk-op.sel{color:#8a6d2f;font-weight:600}
+.dd-dest .pk-op span{color:#8a6d2f}
+.dd-dest .pk-op:last-child{border-bottom:none}
+.dd-dest .pk-op:hover{background:#faf5ea}
 #modal-egreso .eg-line.dest-otro .eg-cod,#modal-egreso .eg-line.dest-otro .eg-pren{display:none!important}
 #modal-egreso .eg-line.dest-sr .eg-cod,#modal-egreso .eg-line.dest-sr .eg-cli,#modal-egreso .eg-line.dest-sr .eg-pren{display:none!important}
 #modal-egreso .eg-dest-w{display:flex;gap:14px;align-items:center;height:28px}
@@ -4487,6 +4494,7 @@ function egStockUI(row){
   row.classList.toggle('dest-sr', d==='showroom');
   row.classList.toggle('dest-otro', d==='otro');
   row.querySelector('.eg-dest-sel').value = d;
+  row.querySelector('.eg-dest-btn span').textContent = EG_DEST_TXT[d];
   row.querySelector('.eg-clienta').placeholder = d==='otro' ? 'Para qué (ej. Emprendefest)' : 'Clienta';
   egSyncDetalle(row);
 }
@@ -4497,6 +4505,22 @@ function egSyncDetalle(row){
   egDevPintar(row);
   egResumen(row);
 }
+// Menú Clienta / Showroom / Otro (cajita como la de telas; la elegida en dorado con tilde)
+const EG_DEST_TXT = {clienta:'Clienta', showroom:'Showroom', otro:'Otro'};
+let egDestDrop = null;
+function egDestCerrar(){ if(egDestDrop){ egDestDrop.remove(); egDestDrop = null; } }
+function egDestMenu(row){
+  if(egDestDrop){ const era = egDestDrop._row; egDestCerrar(); if(era===row) return; }
+  const btn = row.querySelector('.eg-dest-btn'), actual = row.dataset.dest||'clienta', r = btn.getBoundingClientRect();
+  const dd = document.createElement('div'); dd.className = 'pk-drop dd-dest'; dd._row = row;
+  dd.innerHTML = Object.entries(EG_DEST_TXT).map(([k,t])=>`<div class="pk-op${k===actual?' sel':''}" data-d="${k}">${t}${k===actual?'<span>✓</span>':''}</div>`).join('');
+  dd.style.left = Math.max(4, r.left)+'px'; dd.style.top = (r.bottom+4)+'px'; dd.style.width = '170px';
+  document.body.appendChild(dd); egDestDrop = dd;
+  dd.addEventListener('mousedown', e=>{ const op = e.target.closest('.pk-op'); if(!op) return; e.preventDefault(); egDestCerrar(); egSetDest(row, op.dataset.d); });
+}
+document.addEventListener('mousedown', e=>{ if(egDestDrop && !e.target.closest('.dd-dest') && !e.target.closest('.eg-dest-btn')) egDestCerrar(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') egDestCerrar(); });
+window.addEventListener('scroll', e=>{ if(egDestDrop && !(e.target && e.target.closest && e.target.closest('.dd-dest'))) egDestCerrar(); }, true);
 // Clienta / Showroom / Otro: al pasar a Showroom u Otro la línea sale de la venta de la clienta (se borra el código)
 function egSetDest(row, d){
   if(row.dataset.dest===d) return;
@@ -5344,10 +5368,10 @@ function addEgresoLinea(l){
   row.innerHTML = `
     <div class="eg-res" title="Tocá para editar"></div>
     <div class="eg-head">
-      <div class="field eg-dest"><select class="eg-dest-sel" title="Para quién es esta línea"><option value="clienta">Clienta</option><option value="showroom">Showroom</option><option value="otro">Otro</option></select></div>
-      <div class="field eg-cod"><input class="eg-codigo" placeholder="Código" inputmode="numeric" value="${esc(l.codigo||'')}"></div>
+      <div class="field eg-dest"><select class="eg-dest-sel hidden" tabindex="-1"><option value="clienta">Clienta</option><option value="showroom">Showroom</option><option value="otro">Otro</option></select><button type="button" class="eg-dest-btn" title="Para quién es esta línea"><span>Clienta</span><i></i></button></div>
+      <div class="field eg-cod"><input class="eg-codigo" placeholder="Cód." inputmode="numeric" value="${esc(l.codigo||'')}"></div>
       <div class="field eg-cli"><input class="eg-clienta" placeholder="Clienta" value="${esc(l.clienta||'')}"></div>
-      <div class="field eg-pren"><select class="eg-prenda-sel hidden"></select><input class="eg-prenda-txt" placeholder="prenda (según código)" readonly tabindex="-1" value="${esc(l.prenda||'')}"></div>
+      <div class="field eg-pren"><select class="eg-prenda-sel hidden"></select><input class="eg-prenda-txt" placeholder="Prenda" readonly tabindex="-1" value="${esc(l.prenda||'')}"></div>
       <div class="eg-sub" title="Total de la línea"><b>$0</b></div>
       <div class="rm-row" title="Quitar">✕</div>
     </div>
@@ -5372,7 +5396,8 @@ function addEgresoLinea(l){
     ii.dataset.id = l.itemId||''; ii.value = l.itemId ? ((stockItem(l.itemId)||{}).nombre || l.detalle || '') : (l.detalle||''); ic.value = l.color||'';
     pickerItem(ii, ''); pickerColor(ic);
     [ii, ic].forEach(el=>el.addEventListener('pick', ()=>egSyncDetalle(row)));
-    row.querySelector('.eg-dest-sel').addEventListener('change', e=>egSetDest(row, e.target.value)); }
+    row.querySelector('.eg-dest-sel').addEventListener('change', e=>egSetDest(row, e.target.value));
+    row.querySelector('.eg-dest-btn').addEventListener('click', e=>{ e.preventDefault(); egDestMenu(row); }); }
   row.querySelector('.eg-res').addEventListener('click', ()=>{ egAbrir(row); const d=row.querySelector(row.classList.contains('modo-tela') ? '.eg-item' : '.eg-detalle'); d.focus(); });
   const tipo = row.querySelector('.eg-tipo');
   tipo.innerHTML = egTipoOptions(egModo());
