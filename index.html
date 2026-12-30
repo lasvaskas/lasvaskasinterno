@@ -1088,6 +1088,128 @@ body.role-limited .export-wrap{display:none}
   #modal-egreso #eg-lineas .eg-line.abierta.modo-ruf.dest-sr{grid-template-areas:"pa pa pa" "es es es" "de de de" "ca vu to" "st st st" "ft ft ft"}
   #modal-egreso #eg-lineas .eg-line.abierta input,#modal-egreso #eg-lineas .eg-line.abierta select{font-size:15px}
 }
+
+/* ===== FORMULARIOS UNIFICADOS (30/12/2026, pedido de Fede): todos como "Nueva clienta".
+   Título chico en mayúscula AL COSTADO, se completa al lado sobre una línea; sin textos de ejemplo adentro;
+   Guardar = palabra subrayada. Aplica a: Registrar pago, Nota, Conceptos, Stock, Telas/Arreglos, Costos, Medidas, Venta. ===== */
+:root{--fl-c:#a39a8a;--fl-line:#ddd5c4;--fl-on:#a8823f}
+/* campo: rótulo al costado + línea */
+#modal-pago .field,#modal-nota .field,#modal-conceptos .field,.stm .stm-f,#modal-egreso .eg-top .field,#modal-egreso .eg-pago-row .field,
+#modal-egreso #eg-lineas .eg-line.abierta .field:not(.eg-dest):not(.eg-tp),#modal-medidas .mo-f{
+  display:flex!important;flex-direction:row!important;align-items:baseline;gap:7px;border-bottom:1px solid var(--fl-line);min-width:0;transition:border-color .2s}
+#modal-pago .field:focus-within,#modal-nota .field:focus-within,#modal-conceptos .field:focus-within,.stm .stm-f:focus-within,#modal-egreso .field:focus-within,#modal-medidas .mo-f:focus-within{border-bottom-color:var(--fl-on)}
+#modal-pago .field>label,#modal-nota .field>label,#modal-conceptos .field>label,.stm .stm-f>label,#modal-egreso .eg-top .field>label,#modal-egreso .eg-pago-row .field>label,
+#modal-egreso #eg-lineas .eg-line.abierta .field>label,#modal-medidas .mo-f>label,#modal-doc .ar-desc-f>label,#modal-doc .pago-row .field>label{
+  display:inline!important;font-size:8.5px!important;letter-spacing:.08em!important;text-transform:uppercase;color:var(--fl-c)!important;margin:0!important;white-space:nowrap;font-weight:500!important;flex:none;width:auto}
+#modal-pago .field>input,#modal-pago .field>select,#modal-nota .field>textarea,#modal-conceptos .field>input,.stm .stm-f>input,
+#modal-egreso .eg-top .field>input,#modal-egreso .eg-pago-row .field>input,#modal-egreso .eg-pago-row .field>select,
+#modal-egreso #eg-lineas .eg-line.abierta .field input,#modal-egreso #eg-lineas .eg-line.abierta .field select,#modal-medidas .mo-f>input{
+  border:none!important;border-radius:0;background:transparent;padding:6px 0 5px;flex:1 1 auto;min-width:0;width:auto;height:auto;font-size:14px;color:#3a352c;box-shadow:none}
+#modal-pago .field>input:focus,#modal-pago .field>select:focus,#modal-nota textarea:focus,#modal-conceptos input:focus,.stm .stm-f>input:focus,#modal-egreso .field input:focus,#modal-medidas .mo-f input:focus{outline:none}
+#modal-pago select,#modal-egreso .eg-pago-row select{-webkit-appearance:none;appearance:none;cursor:pointer}
+/* Guardar: palabra subrayada (igual en todos) */
+#modal-pago .cl-save,#modal-nota .cl-save,#modal-conceptos .cl-save{display:flex;justify-content:flex-end;margin-top:12px}
+#modal-pago .cl-save .btn,#modal-nota .cl-save .btn,#modal-conceptos .cl-save .btn,#modal-egreso .eg-sticky .cl-save .btn,
+#modal-pago .cl-save .btn:hover,#modal-nota .cl-save .btn:hover,#modal-conceptos .cl-save .btn:hover,#modal-egreso .eg-sticky .cl-save .btn:hover{
+  background:none!important;color:#3a352c;padding:6px 0!important;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;border-radius:0;border-bottom:1.5px solid #b8954f;width:auto;margin:0;box-shadow:none}
+#modal-pago .cl-save .btn:hover,#modal-nota .cl-save .btn:hover,#modal-conceptos .cl-save .btn:hover,#modal-egreso .eg-sticky .cl-save .btn:hover{color:#8a6d2f}
+/* Registrar pago */
+#modal-pago .modal{max-width:440px;padding:22px 24px 24px}
+#modal-pago h2{margin-bottom:14px}
+#modal-pago .field{margin-bottom:12px}
+#modal-pago .row2{gap:18px}#modal-pago .row2>.field{flex:1}
+#modal-pago #pago-monto-input{text-align:right}
+#modal-pago .pg-det{border-top:none;padding-top:2px;margin:0 0 8px}
+#modal-pago .pg-det summary{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--fl-c);font-weight:500}
+#modal-pago .pg-det summary small{text-transform:none;letter-spacing:0;font-size:10.5px}
+#modal-pago .pg-det .field{margin:6px 0 0}
+#modal-pago .pg-det input{margin-top:0}
+#modal-pago .add-pills{margin:4px 0 6px}
+#modal-pago .add-pill{background:none;padding:4px 0;border-radius:0;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#8a6d2f}
+#modal-pago .pago-line{border-top:1px solid #f0eadc}
+#modal-pago .pago-line .pl-head span{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--fl-c);font-weight:500}
+#modal-pago .field>.mp-row,#modal-pago .field>div{flex:1 1 auto;min-width:0}
+/* Nota */
+#modal-nota .modal{max-width:440px;padding:22px 24px 24px}
+#modal-nota .field{align-items:flex-start;margin-bottom:6px}
+#modal-nota .field>label{padding-top:9px}
+#modal-nota .field>textarea{resize:vertical;min-height:84px;line-height:1.45}
+/* Conceptos */
+#modal-conceptos .cx-row{display:flex;align-items:baseline;gap:18px}
+#modal-conceptos .cx-row .field{flex:1;margin:0}
+#modal-conceptos .cx-row .cl-save{margin:0}
+/* Stock (cargar/ajustar, tela nueva, pasar a showroom) */
+.stm .stm-row{gap:12px 18px;align-items:baseline}
+.stm .stm-f{margin-bottom:12px}
+.stm .stm-f>.stm-words{border-bottom:none;height:auto;flex:1}
+.stm .stm-f>small{flex:none}
+#modal-stock-ajuste .stm-f input[type=date]{flex:1;min-width:120px}
+#modal-stock-ajuste .stm-row>.stm-f{flex:1 1 auto!important}
+@media(max-width:560px){ #modal-stock-ajuste .stm-row>.stm-f{flex:1 1 40%!important} }
+/* Medidas: otras */
+#modal-medidas .med-otra{grid-template-columns:minmax(0,1fr) 96px 18px;gap:14px;align-items:baseline}
+#modal-medidas .mo-f .med-otra-v{text-align:right}
+/* Venta: arreglo y pagos con rótulo al costado */
+#modal-doc .ar-desc-f{display:flex;align-items:baseline;gap:7px}
+#modal-doc .ar-desc-f textarea{flex:1;min-width:0}
+#modal-doc .pago-row .pg-monto-f,#modal-doc .pago-row .pg-cot-wrap:not(.hidden){display:flex;align-items:baseline;gap:7px}
+#modal-doc .pago-row .pg-monto-f input,#modal-doc .pago-row .pg-cot-wrap input{flex:1;min-width:0;width:auto}
+/* Costos (opción A, 30/12): cada costo en UNA línea, también en el celular; títulos una sola vez arriba */
+@media(max-width:560px){
+  #modal-costos .costo-head{display:flex!important;gap:6px;margin-bottom:2px}
+  #modal-costos .costo-head span{font-size:7.5px!important;letter-spacing:.05em!important}
+  #modal-costos .costo-row{display:flex!important;gap:6px;align-items:center;padding-bottom:0;border-bottom:none;margin-bottom:4px}
+  #modal-costos .ch-tipo,#modal-costos .costo-row .co-tipo-wrap{width:76px!important;flex:none}
+  #modal-costos .costo-head .ch-det,#modal-costos .costo-row .co-detalle-wrap{flex:1 1 auto!important;min-width:0;width:auto!important}
+  #modal-costos .ch-cant,#modal-costos .costo-row .co-cant-wrap{width:24px!important;flex:none}
+  #modal-costos .ch-unit,#modal-costos .costo-row .co-valor-wrap{width:56px!important;flex:none}
+  #modal-costos .ch-tot,#modal-costos .costo-row .co-total-wrap{width:60px!important;flex:none}
+  #modal-costos .costo-head .ch-x,#modal-costos .costo-row .rm-row{width:12px!important;flex:none}
+  #modal-costos .costo-row input,#modal-costos .costo-row select,#modal-costos .co-eg a,#modal-costos .co-eg span,#modal-costos .co-st-tipo{font-size:12.5px!important;padding-left:0;padding-right:0}
+  #modal-costos .co-eg small{font-size:7.5px}
+  #modal-costos .co-st-det{gap:4px}
+  #modal-costos .co-st-nota{margin:-2px 0 6px 82px}
+}
+@supports (-webkit-touch-callout:none){ @media(max-width:560px){ #modal-costos .costo-row input,#modal-costos .costo-row select{font-size:16px!important} } }
+/* Telas/Arreglos: arriba y abajo */
+#modal-egreso .eg-top:not(.eg-bottom){align-items:baseline}
+#modal-egreso .eg-top .field{width:190px}
+#modal-egreso .eg-pago-row{align-items:baseline;gap:22px}
+#modal-egreso .eg-pago-row .field{flex:0 0 auto}
+#modal-egreso .eg-pago-row #eg-medio-wrap{flex:1 1 auto;border-bottom:none}
+#modal-egreso .eg-sticky .cl-save{margin:0 0 0 auto;display:flex}
+#modal-egreso .eg-tot span{font-size:8.5px;letter-spacing:.08em;color:var(--fl-c)}
+/* Telas/Arreglos: la línea abierta con títulos al costado */
+#modal-egreso #eg-lineas .eg-line.abierta{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 18px;align-items:end}
+#modal-egreso #eg-lineas .eg-line.abierta .field input,#modal-egreso #eg-lineas .eg-line.abierta .field select{height:auto;font-size:14px}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-c input,#modal-egreso #eg-lineas .eg-line.abierta .eg-v input,#modal-egreso #eg-lineas .eg-line.abierta .eg-t input{text-align:right}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-dest label,#modal-egreso #eg-lineas .eg-line.abierta .eg-tp label{width:auto;margin-right:4px!important}
+#modal-egreso #eg-lineas .eg-line.abierta{grid-template-areas:"co cl cl pr pr pr" "de de de de de de" "ca ca vu vu to to" "st st st st st st" "ft ft ft ft ft ft"}
+#modal-egreso #eg-lineas .eg-line.abierta.modo-tela{grid-template-areas:"pa pa pa pa pa pa" "co cl cl pr pr pr" "te te te te cr cr" "ca ca vu vu to to" "st st st st st st" "ft ft ft ft ft ft"}
+#modal-egreso #eg-lineas .eg-line.abierta.modo-tela.dest-sr{grid-template-areas:"pa pa pa pa pa pa" "te te te te cr cr" "ca ca vu vu to to" "st st st st st st" "ft ft ft ft ft ft"}
+#modal-egreso #eg-lineas .eg-line.abierta.modo-ruf{grid-template-areas:"pa pa pa es es es" "co cl cl pr pr pr" "de de de de de de" "ca ca vu vu to to" "st st st st st st" "ft ft ft ft ft ft"}
+#modal-egreso #eg-lineas .eg-line.abierta.modo-ruf.dest-sr{grid-template-areas:"pa pa pa es es es" "de de de de de de" "ca ca vu vu to to" "st st st st st st" "ft ft ft ft ft ft"}
+@media (max-width:620px){
+  #modal-egreso #eg-lineas .eg-line.abierta{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 12px}
+  #modal-egreso #eg-lineas .eg-line.abierta{grid-template-areas:"co co cl cl cl cl" "pr pr pr pr pr pr" "de de de de de de" "ca ca vu vu to to" "st st st st st st" "ft ft ft ft ft ft"}
+  #modal-egreso #eg-lineas .eg-line.abierta.modo-tela{grid-template-areas:"pa pa pa pa pa pa" "co co cl cl cl cl" "pr pr pr pr pr pr" "te te te te cr cr" "ca ca vu vu to to" "st st st st st st" "ft ft ft ft ft ft"}
+  #modal-egreso #eg-lineas .eg-line.abierta.modo-tela.dest-sr{grid-template-areas:"pa pa pa pa pa pa" "te te te te cr cr" "ca ca vu vu to to" "st st st st st st" "ft ft ft ft ft ft"}
+  #modal-egreso #eg-lineas .eg-line.abierta.modo-ruf{grid-template-areas:"pa pa pa pa pa pa" "es es es es es es" "co co cl cl cl cl" "pr pr pr pr pr pr" "de de de de de de" "ca ca vu vu to to" "st st st st st st" "ft ft ft ft ft ft"}
+  #modal-egreso #eg-lineas .eg-line.abierta.modo-ruf.dest-sr{grid-template-areas:"pa pa pa pa pa pa" "es es es es es es" "de de de de de de" "ca ca vu vu to to" "st st st st st st" "ft ft ft ft ft ft"}
+  #modal-egreso #eg-lineas .eg-line.abierta .field input,#modal-egreso #eg-lineas .eg-line.abierta .field select{font-size:15px}
+  #modal-egreso #eg-lineas .eg-line.abierta .field>label{font-size:8px!important;letter-spacing:.05em!important}
+  #modal-egreso .eg-top .field{width:auto;flex:1 1 auto}
+}
+#modal-egreso #eg-lineas .eg-line.abierta.modo-tela .field.eg-det:not(.eg-dest),#modal-egreso #eg-lineas .eg-line.abierta:not(.modo-tela) .field.eg-tela:not(.eg-dest),#modal-egreso #eg-lineas .eg-line.abierta:not(.modo-tela) .field.eg-col:not(.eg-dest),#modal-egreso #eg-lineas .eg-line.abierta .field.eg-devw:not(.eg-dest),#modal-egreso #eg-lineas .eg-line.abierta .field.hidden:not(.eg-dest),
+#modal-egreso #eg-lineas .eg-line.abierta.dest-sr .field.eg-cod:not(.eg-dest),#modal-egreso #eg-lineas .eg-line.abierta.dest-sr .field.eg-cli:not(.eg-dest),#modal-egreso #eg-lineas .eg-line.abierta.dest-sr .field.eg-pren:not(.eg-dest){display:none!important}
+#modal-pago .mp-row{flex-wrap:nowrap;gap:0 9px;overflow:hidden}
+#modal-pago .mp-row>*{font-size:10.5px!important;letter-spacing:.04em!important;padding-left:0!important;padding-right:0!important;white-space:nowrap;flex:none}
+@media(max-width:400px){ #modal-pago .mp-row{gap:0 7px} #modal-pago .mp-row>*{font-size:9.5px!important;letter-spacing:.02em!important} }
+#modal-pago .pago-line .row2{gap:18px}#modal-pago .pago-line .row2>.field{flex:1}
+@media(max-width:560px){ #modal-costos .costo-head .ch-cant{text-align:center!important} #modal-costos .costo-head .ch-unit,#modal-costos .costo-head .ch-tot{text-align:right!important} #modal-costos .co-adds{gap:0 12px!important;flex-wrap:nowrap!important} #modal-costos .co-adds .add-row-btn{font-size:9.5px!important;letter-spacing:.04em!important;white-space:nowrap;padding-left:0;padding-right:0} }
+@media(max-width:560px){ #modal-doc .pago-row .pg-monto-f{flex:0 0 38%!important} }
+@media(max-width:560px){ #modal-stock-item .stm-row{flex-direction:column;gap:0} #modal-stock-item .stm-row>.stm-f{width:100%} }
+@supports (-webkit-touch-callout:none){ #modal-pago input,#modal-pago select,#modal-nota textarea,#modal-conceptos input,.stm input,#modal-egreso input,#modal-egreso select,#modal-medidas input{font-size:16px!important} }
 </style>
 </head>
 <body>
@@ -1347,7 +1469,7 @@ body.role-limited .export-wrap{display:none}
     <input type="hidden" id="costos-cliente-id">
     <input type="hidden" id="costos-producto-index">
     <input type="hidden" id="costos-estado" value="">
-    <div class="costo-head"><span class="ch-tipo">Tipo</span><span class="ch-det">Detalle</span><span class="ch-cant">Cant.</span><span class="ch-unit">Unitario</span><span class="ch-tot">Total</span><span class="ch-x"></span></div>
+    <div class="costo-head"><span class="ch-tipo">Tipo</span><span class="ch-det">Detalle</span><span class="ch-cant">Cant.</span><span class="ch-unit">Unit.</span><span class="ch-tot">Total</span><span class="ch-x"></span></div>
     <div id="costos-container"></div>
     <div class="co-adds"><div class="add-row-btn" onclick="addCostoRow()">+ Agregar línea</div><div class="add-row-btn" onclick="addCostoStockRow({tipo:'Tela showroom'})">+ Tela de showroom</div><div class="add-row-btn" onclick="addCostoStockRow({tipo:'Avío showroom'})">+ Avío de showroom</div></div>
     <div class="costos-totals">
@@ -1373,7 +1495,7 @@ body.role-limited .export-wrap{display:none}
       <div class="field"><label for="clienta-apellido">Apellido</label><input id="clienta-apellido"></div>
     </div>
     <div class="row2">
-      <div class="field"><label for="clienta-telefono">Tel.</label><input id="clienta-telefono" inputmode="tel" placeholder="11 1234-5678"></div>
+      <div class="field"><label for="clienta-telefono">Tel.</label><input id="clienta-telefono" inputmode="tel"></div>
       <div class="field"><label for="clienta-dni">DNI</label><input id="clienta-dni" inputmode="numeric"></div>
     </div>
     <div class="field"><label for="clienta-direccion">Dir.</label><input id="clienta-direccion"></div>
@@ -1392,8 +1514,8 @@ body.role-limited .export-wrap{display:none}
     <input type="hidden" id="doc-id">
     <input type="hidden" id="doc-tipo">
     <div class="doc-row1">
-      <div class="field df-fecha"><label for="doc-fecha-txt">Fecha</label><input id="doc-fecha" type="date" class="fc-nativo" tabindex="-1"><input id="doc-fecha-txt" class="fc-txt" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off"><i class="fa-regular fa-calendar fc-cal" title="Calendario"></i></div>
-      <div class="field df-fev"><label for="doc-fechaevento">Fecha Ev.</label><input id="doc-fechaevento" type="text" maxlength="14" placeholder="15/12/27"></div>
+      <div class="field df-fecha"><label for="doc-fecha-txt">Fecha</label><input id="doc-fecha" type="date" class="fc-nativo" tabindex="-1"><input id="doc-fecha-txt" class="fc-txt" inputmode="numeric" maxlength="10" autocomplete="off"><i class="fa-regular fa-calendar fc-cal" title="Calendario"></i></div>
+      <div class="field df-fev"><label for="doc-fechaevento">Fecha Ev.</label><input id="doc-fechaevento" type="text" maxlength="14"></div>
       <div id="pventa-section" class="field df-pv hidden"><label for="doc-puntoventa">PV</label>
         <select id="doc-puntoventa">
           <option value="Belgrano">Belgrano</option>
@@ -1433,7 +1555,7 @@ body.role-limited .export-wrap{display:none}
       <div class="add-row-btn" onclick="addPagoRow()">+ Agregar pago</div>
       <div class="deuda-row">
         <div class="field"><label>Deuda</label><div id="doc-deuda-display">$0</div></div>
-        <div class="field"><label for="doc-fechapago-txt">Saldar el</label><input id="doc-fechapago" type="date" class="fc-nativo" tabindex="-1"><input id="doc-fechapago-txt" class="fc-txt" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off"><i class="fa-regular fa-calendar fc-cal" title="Calendario"></i></div>
+        <div class="field"><label for="doc-fechapago-txt">Saldar el</label><input id="doc-fechapago" type="date" class="fc-nativo" tabindex="-1"><input id="doc-fechapago-txt" class="fc-txt" inputmode="numeric" maxlength="10" autocomplete="off"><i class="fa-regular fa-calendar fc-cal" title="Calendario"></i></div>
       </div>
     </div>
     <div class="cl-save"><button class="btn btn-primary" id="doc-save-btn" onclick="saveDoc()">Guardar</button></div>
@@ -1453,14 +1575,16 @@ body.role-limited .export-wrap{display:none}
     <h2 id="pago-modal-title">Registrar pago</h2>
     <input type="hidden" id="pago-editing-id">
     <div class="field" id="pago-doc-select-field"><label>Saldar deuda del</label><select id="pago-doc-select"></select></div>
-    <div class="field" id="pago-fecha-field"><label>Fecha del pago</label><input type="date" id="pago-fecha-input"></div>
-    <div class="field"><label>Monto</label><input id="pago-monto-input" placeholder="Monto"></div>
-    <div class="field"><label>Método de pago</label><select id="pago-metodo-select"></select></div>
-    <details class="pg-det" id="pago-cot-det"><summary>Cotización <small>(solo si pagás en una moneda distinta a la de la deuda)</small></summary><input id="pago-cotizacion-input" placeholder="ej: 1350"></details>
-    <details class="pg-det" id="pago-nota-det"><summary>Nota <small>(opcional, se ve en el detalle de Movimientos)</small></summary><input id="pago-nota-input" maxlength="200" placeholder="ej: solo ingresó plata"></details>
+    <div class="row2">
+      <div class="field" id="pago-fecha-field"><label>Fecha</label><input type="date" id="pago-fecha-input"></div>
+      <div class="field"><label>Monto</label><input id="pago-monto-input"></div>
+    </div>
+    <div class="field"><label>Medio</label><select id="pago-metodo-select"></select></div>
+    <details class="pg-det" id="pago-cot-det"><summary>Cotización <small>(solo si pagás en una moneda distinta a la de la deuda)</small></summary><div class="field"><label>Cotización</label><input id="pago-cotizacion-input"></div></details>
+    <details class="pg-det" id="pago-nota-det"><summary>Nota <small>(opcional, se ve en el detalle de Movimientos)</small></summary><div class="field"><label>Nota</label><input id="pago-nota-input" maxlength="200"></div></details>
     <div id="pago-extra-lines"></div>
-    <div class="add-pills" id="pago-add-row"><button type="button" class="add-pill" onclick="addPagoLine()"><i class="fa-solid fa-plus"></i> Otro método de pago</button></div>
-    <button class="btn btn-primary" id="pago-save-btn" style="width:100%" onclick="savePago()">Guardar pago</button>
+    <div class="add-pills" id="pago-add-row"><button type="button" class="add-pill" onclick="addPagoLine()">+ Otro método de pago</button></div>
+    <div class="cl-save"><button class="btn btn-primary" id="pago-save-btn" onclick="savePago()">Guardar</button></div>
     <div id="pago-delete-row" class="hidden" style="text-align:center;margin-top:14px">
       <button class="btn-danger" style="font-size:13px" onclick="deletePago()">Eliminar pago</button>
     </div>
@@ -1494,7 +1618,7 @@ body.role-limited .export-wrap{display:none}
         <div class="estado-toggle mini" id="eg-btn-pendiente" onclick="clickEgEstado('pendiente')">Pendiente</div>
         <div class="estado-toggle mini" id="eg-btn-pagado" onclick="clickEgEstado('pagado')">Pagado</div>
       </div>
-      <button class="btn btn-primary" id="eg-guardar" onclick="saveEgreso()">Guardar</button>
+      <div class="cl-save"><button class="btn btn-primary" id="eg-guardar" onclick="saveEgreso()">Guardar</button></div>
     </div>
     <div id="eg-delete-row" class="hidden" style="text-align:center;margin-top:14px">
       <button class="btn-danger" style="font-size:13px" onclick="deleteEgreso()">Eliminar</button>
@@ -1509,13 +1633,13 @@ body.role-limited .export-wrap{display:none}
     <h2 id="gx-title">Cargar egreso</h2>
     <input type="hidden" id="gx-id">
     <div class="gx-row">
-      <div class="field gx-f-fecha"><label for="gx-fecha-txt">Fecha</label><input type="date" id="gx-fecha" class="fc-nativo" tabindex="-1"><input id="gx-fecha-txt" class="fc-txt" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off"><i class="fa-regular fa-calendar fc-cal" title="Calendario"></i></div>
-      <div class="field gx-combo"><label for="gx-concepto">Concepto</label><input id="gx-concepto" type="text" autocomplete="off" placeholder="Escribí o elegí un concepto"><div id="gx-sug" class="gx-sug hidden"></div></div>
+      <div class="field gx-f-fecha"><label for="gx-fecha-txt">Fecha</label><input type="date" id="gx-fecha" class="fc-nativo" tabindex="-1"><input id="gx-fecha-txt" class="fc-txt" inputmode="numeric" maxlength="10" autocomplete="off"><i class="fa-regular fa-calendar fc-cal" title="Calendario"></i></div>
+      <div class="field gx-combo"><label for="gx-concepto">Concepto</label><input id="gx-concepto" type="text" autocomplete="off"><div id="gx-sug" class="gx-sug hidden"></div></div>
     </div>
     <div id="gx-pend" class="gx-pend hidden"></div>
     <div class="gx-row">
-      <div class="field gx-f-det"><label for="gx-detalle">Detalle</label><input id="gx-detalle" placeholder=""></div>
-      <div class="field gx-f-monto"><label id="gx-monto-lbl" for="gx-monto">Monto</label><input id="gx-monto" inputmode="numeric" placeholder="$" oninput="gxMediosRecalc()"></div>
+      <div class="field gx-f-det"><label for="gx-detalle">Detalle</label><input id="gx-detalle"></div>
+      <div class="field gx-f-monto"><label id="gx-monto-lbl" for="gx-monto">Monto</label><input id="gx-monto" inputmode="numeric" oninput="gxMediosRecalc()"></div>
     </div>
     <div class="field gx-f-medios"><label>Medio de pago</label>
       <div id="gx-medios"></div>
@@ -1534,9 +1658,9 @@ body.role-limited .export-wrap{display:none}
     <button class="modal-close" onclick="closeModal('modal-conceptos')">✕</button>
     <h2>Conceptos</h2>
     <div id="cx-lista" style="margin-bottom:6px"></div>
-    <div class="gx-row" style="align-items:flex-end">
-      <div class="field"><label>Nuevo concepto</label><input id="cx-nuevo" placeholder="Ej: Monotributo Juli" onkeydown="if(event.key==='Enter'){event.preventDefault();addConcepto();}"></div>
-      <button class="btn btn-primary" style="flex:0 0 auto" onclick="addConcepto()">Agregar</button>
+    <div class="gx-row cx-row">
+      <div class="field"><label>Nuevo concepto</label><input id="cx-nuevo" onkeydown="if(event.key==='Enter'){event.preventDefault();addConcepto();}"></div>
+      <div class="cl-save"><button class="btn btn-primary" onclick="addConcepto()">Agregar</button></div>
     </div>
   </div>
 </div>
@@ -1562,7 +1686,7 @@ body.role-limited .export-wrap{display:none}
     <button class="modal-close" onclick="closeModal('modal-nota')">✕</button>
     <h2 id="nota-modal-title">Nueva nota</h2>
     <div class="field"><label>Nota</label><textarea id="nota-texto" rows="4"></textarea></div>
-    <button class="btn btn-primary" style="width:100%" onclick="saveNota()">Guardar nota</button>
+    <div class="cl-save"><button class="btn btn-primary" onclick="saveNota()">Guardar</button></div>
     <div id="nota-delete-row" class="hidden" style="text-align:center;margin-top:14px">
       <button class="btn-danger" style="font-size:13px" onclick="deleteNota()">Eliminar nota</button>
     </div>
@@ -2347,10 +2471,10 @@ function addProductoRow(p){
   if(editingDocTipo==='presupuesto'){
     row.className='prod-row pr-presu';
     row.innerHTML = `
-      <div class="field c-desc"><textarea class="pd-desc" rows="1" placeholder="Prenda">${esc(p.desc||'')}</textarea></div>
+      <div class="field c-desc"><textarea class="pd-desc" rows="1">${esc(p.desc||'')}</textarea></div>
       <div class="field c-mon">${monedaSelectHTML('pd-moneda', p)}</div>
-      <div class="field c-v"><input class="pd-efvo" placeholder="Efectivo" inputmode="numeric" value="${fmtMoney(p.efvo)}"></div>
-      <div class="field c-tot"><input class="pd-tarj" placeholder="Tarjeta" value="${fmtMoney(p.tarj)}" readonly tabindex="-1"></div>
+      <div class="field c-v"><input class="pd-efvo" inputmode="numeric" value="${fmtMoney(p.efvo)}"></div>
+      <div class="field c-tot"><input class="pd-tarj" value="${fmtMoney(p.tarj)}" readonly tabindex="-1"></div>
       <div class="rm-row">✕</div>`;
     cont.appendChild(row); attachDescInput(row);
     const efvoInput = row.querySelector('.pd-efvo'), tarjInput = row.querySelector('.pd-tarj');
@@ -2363,11 +2487,11 @@ function addProductoRow(p){
   } else {
     row.className='prod-row pr-venta';
     row.innerHTML = `
-      <div class="field c-desc"><textarea class="pd-desc" rows="1" placeholder="Prenda">${esc(p.desc||'')}</textarea></div>
+      <div class="field c-desc"><textarea class="pd-desc" rows="1">${esc(p.desc||'')}</textarea></div>
       <div class="field c-mon">${monedaSelectHTML('pd-moneda', p)}</div>
-      <div class="field c-cant"><input class="pd-cant" placeholder="1" inputmode="numeric" value="${esc(p.cant||'')}"></div>
-      <div class="field c-v"><input class="pd-valorunit" placeholder="Precio" inputmode="numeric" value="${fmtMoney(p.valorUnit)}"></div>
-      <div class="field c-tot"><input class="pd-total" placeholder="Total" value="${fmtMoney(p.total)}" readonly tabindex="-1"></div>
+      <div class="field c-cant"><input class="pd-cant" inputmode="numeric" value="${esc(p.cant||'')}"></div>
+      <div class="field c-v"><input class="pd-valorunit" inputmode="numeric" value="${fmtMoney(p.valorUnit)}"></div>
+      <div class="field c-tot"><input class="pd-total" value="${fmtMoney(p.total)}" readonly tabindex="-1"></div>
       <div class="rm-row">✕</div>`;
     cont.appendChild(row); attachDescInput(row);
     const cantInput = row.querySelector('.pd-cant'), vuInput = row.querySelector('.pd-valorunit'), totalInput = row.querySelector('.pd-total');
@@ -2390,9 +2514,9 @@ function addArregloRow(p){
   const row = document.createElement('div');
   row.className='prod-row arreglo-row';
   row.innerHTML = `
-    <div class="field c-desc"><textarea class="ar-desc" rows="1" placeholder="Arreglo / otro">${esc(p.desc||'')}</textarea></div>
+    <div class="field c-desc ar-desc-f"><label>Arreglo</label><textarea class="ar-desc" rows="1">${esc(p.desc||'')}</textarea></div>
     <div class="field c-mon">${monedaSelectHTML('ar-moneda', p)}</div>
-    <div class="field c-tot"><input class="ar-valor" placeholder="Valor" inputmode="numeric" value="${fmtMoney(p.total)}"></div>
+    <div class="field c-tot"><input class="ar-valor" inputmode="numeric" value="${fmtMoney(p.total)}"></div>
     <div class="rm-row">✕</div>`;
   cont.appendChild(row); attachDescInput(row);
   const valorInput = row.querySelector('.ar-valor');
@@ -2443,9 +2567,9 @@ function addPagoRow(p){
   row.className='pago-row';
   const opts = metodoOptionsVenta(p.metodo||'');
   row.innerHTML = `
-    <div class="field" style="flex:1"><input class="pg-monto" placeholder="Monto" inputmode="numeric" value="${fmtMoney(p.monto)}"></div>
+    <div class="field pg-monto-f" style="flex:1"><label>Monto</label><input class="pg-monto" inputmode="numeric" value="${fmtMoney(p.monto)}"></div>
     <div class="field" style="flex:1.3"><select class="pg-metodo">${opts}</select></div>
-    <div class="field pg-cot-wrap hidden"><input class="pg-cot" placeholder="Cotización" inputmode="numeric" value="${p.cotizacion? fmtMoney(p.cotizacion) : ''}"></div>
+    <div class="field pg-cot-wrap hidden"><label>Cotiz.</label><input class="pg-cot" inputmode="numeric" value="${p.cotizacion? fmtMoney(p.cotizacion) : ''}"></div>
     <div class="rm-row" onclick="this.parentElement.remove()">✕</div>
     <div class="pg-hint hidden"></div>`;
   cont.appendChild(row);
@@ -2929,10 +3053,10 @@ function medidasResumenRender(){
   const el = document.getElementById('doc-med-sum'), t = medidasTexto(docMedidas);
   el.classList.toggle('hidden', !t); el.textContent = t ? t + ' cm' : '';
 }
-function medidasOtraRow(o){ return `<div class="med-otra"><input type="text" class="med-otra-n" placeholder="Nombre (ej: Largo de manga)" maxlength="40" value="${esc(o.n||'')}"><input type="text" class="med-otra-v" inputmode="decimal" placeholder="cm" value="${esc(o.v||'')}" oninput="this.value=medLimpiar(this.value)"><span class="med-x" onclick="this.parentNode.remove()">×</span></div>`; }
+function medidasOtraRow(o){ return `<div class="med-otra"><div class="mo-f"><label>Medida</label><input type="text" class="med-otra-n" maxlength="40" value="${esc(o.n||'')}"></div><div class="mo-f"><label>cm</label><input type="text" class="med-otra-v" inputmode="decimal" value="${esc(o.v||'')}" oninput="this.value=medLimpiar(this.value)"></div><span class="med-x" onclick="this.parentNode.remove()">×</span></div>`; }
 function medidasAgregarOtra(){ document.getElementById('med-otras').insertAdjacentHTML('beforeend', medidasOtraRow({})); }
 function medidasAbrir(){
-  document.getElementById('med-grid').innerHTML = MED_CAMPOS.map(([k,n])=>`<div><label>${n}</label><input type="text" data-k="${k}" inputmode="decimal" placeholder="cm" value="${esc(docMedidas[k]||'')}" oninput="this.value=medLimpiar(this.value)"></div>`).join('');
+  document.getElementById('med-grid').innerHTML = MED_CAMPOS.map(([k,n])=>`<div><label>${n}</label><input type="text" data-k="${k}" inputmode="decimal" value="${esc(docMedidas[k]||'')}" oninput="this.value=medLimpiar(this.value)"></div>`).join('');
   document.getElementById('med-otras').innerHTML = (docMedidas.otras||[]).map(medidasOtraRow).join('');
   openModal('modal-medidas');
 }
@@ -2987,7 +3111,7 @@ function syncPagoFecha(){
 // El Monto viene cargado con lo que debe la venta elegida (se puede cambiar). Si la persona ya lo escribió/cambió, no se pisa.
 function pagoSugerirMonto(){
   const inp = document.getElementById('pago-monto-input');
-  inp.placeholder = 'Monto';
+  inp.placeholder = '';
   if(document.getElementById('pago-editing-id').value || (inp.dataset.tocado==='1' && inp.value!=='')) return;
   const d = docsCache.find(x=>x.id===document.getElementById('pago-doc-select').value);
   let val = 0;
@@ -3058,9 +3182,9 @@ function addPagoLine(pre){
   const div = document.createElement('div');
   div.className = 'pago-line';
   div.innerHTML = `<div class="pl-head"><span>Pago ${n}</span><button type="button" class="pl-del" title="Quitar" onclick="removePagoLine(this)">✕</button></div>
-    <div class="field"><label>Método de pago</label><select class="pl-metodo">${pagoMetodoOptions(pagoModalConCari())}</select></div>
-    <div class="field"><label>Monto</label><input class="pl-monto" placeholder="Monto" inputmode="numeric"></div>
-    <div class="field"><label>Cotización (solo si pagás en una moneda distinta a la de la deuda)</label><input class="pl-cot" placeholder="ej: 1350" inputmode="numeric"></div>`;
+    <div class="field"><label>Medio</label><select class="pl-metodo">${pagoMetodoOptions(pagoModalConCari())}</select></div>
+    <div class="row2"><div class="field"><label>Monto</label><input class="pl-monto" inputmode="numeric"></div>
+    <div class="field"><label>Cotización</label><input class="pl-cot" inputmode="numeric"></div></div>`;
   box.appendChild(div);
   attachMoneyInput(div.querySelector('.pl-monto'));
   attachMoneyInput(div.querySelector('.pl-cot'));
@@ -3090,7 +3214,7 @@ function openPagoModal(editPagoId){
   document.getElementById('pago-nota-input').value = '';
   document.getElementById('pago-add-row').classList.remove('hidden');
   document.getElementById('pago-cot-det').open = false; document.getElementById('pago-nota-det').open = false;
-  document.getElementById('pago-monto-input').placeholder = 'Monto';
+  document.getElementById('pago-monto-input').placeholder = '';
   document.getElementById('pago-monto-input').value = ''; document.getElementById('pago-monto-input').dataset.tocado = '';
 
   if(isEdit){
@@ -3647,10 +3771,10 @@ function addCostoRow(c){
       <option value="Rufina nuevo" ${(c.tipo||'Telas')==='Rufina nuevo'?'selected':''}>Rufina nuevo</option>
       <option value="Rufina arreglos" ${(c.tipo||'Telas')==='Rufina arreglos'?'selected':''}>Rufina arreglos</option>
     </select></div>
-    <div class="field co-detalle-wrap"><input class="co-detalle" placeholder="Detalle" value="${esc(c.detalle||'')}"></div>
-    <div class="field co-cant-wrap"><input class="co-cant" placeholder="Cant." inputmode="decimal" value="${esc(String(c.cant||'').replace('.',','))}"></div>
-    <div class="field co-valor-wrap co-valor-field"><input class="co-valor" placeholder="Unit." inputmode="numeric" value="${fmtMoney(c.valor)}"></div>
-    <div class="field co-total-wrap co-valor-field"><input class="co-total" placeholder="Total" inputmode="numeric" value="${fmtMoney(c.total!=null && c.tipo!=='Rufina arreglos' ? c.total : (numDec(c.cant)||0)*(c.valor||0))}"></div>
+    <div data-l="Detalle" class="field co-detalle-wrap"><input class="co-detalle" value="${esc(c.detalle||'')}"></div>
+    <div data-l="Cant." class="field co-cant-wrap"><input class="co-cant" inputmode="decimal" value="${esc(String(c.cant||'').replace('.',','))}"></div>
+    <div data-l="Unit." class="field co-valor-wrap co-valor-field"><input class="co-valor" inputmode="numeric" value="${fmtMoney(c.valor)}"></div>
+    <div data-l="Total" class="field co-total-wrap co-valor-field"><input class="co-total" inputmode="numeric" value="${fmtMoney(c.total!=null && c.tipo!=='Rufina arreglos' ? c.total : (numDec(c.cant)||0)*(c.valor||0))}"></div>
     <div class="rm-row">✕</div>`;
   cont.appendChild(row);
   const tipoSel=row.querySelector('.co-tipo'), cantInput=row.querySelector('.co-cant'),
@@ -3742,9 +3866,9 @@ function addCostoFijoRow(c){
     : `<span class="co-eg-tipo">${esc(c.tipo)}</span>`;
   row.innerHTML = `
     <div class="field co-tipo-wrap"><div class="co-eg">${tipoHTML}${c.egresoFecha ? `<small>egreso ${fmtDate2(c.egresoFecha).slice(0,5)}</small>` : ''}</div></div>
-    <div class="field co-detalle-wrap"><input class="co-detalle" readonly placeholder="Detalle" value="${esc(c.detalle||'')}"></div>
-    <div class="field co-cant-wrap"><input class="co-cant" readonly value="${esc(String(c.cant).replace('.',','))}"></div>
-    ${arr? '<div class="field co-valor-wrap" style="visibility:hidden"></div><div class="field co-total-wrap" style="visibility:hidden"></div>' : `<div class="field co-valor-wrap co-valor-field"><input class="co-valor" readonly value="${fmtMoney(c.valor)}"></div><div class="field co-total-wrap co-valor-field"><input class="co-total" readonly value="${fmtMoney(c.total)}"></div>`}
+    <div data-l="Detalle" class="field co-detalle-wrap"><input class="co-detalle" readonly value="${esc(c.detalle||'')}"></div>
+    <div data-l="Cant." class="field co-cant-wrap"><input class="co-cant" readonly value="${esc(String(c.cant).replace('.',','))}"></div>
+    ${arr? '<div data-l="Unit." class="field co-valor-wrap" style="visibility:hidden"></div><div data-l="Total" class="field co-total-wrap" style="visibility:hidden"></div>' : `<div data-l="Unit." class="field co-valor-wrap co-valor-field"><input class="co-valor" readonly value="${fmtMoney(c.valor)}"></div><div data-l="Total" class="field co-total-wrap co-valor-field"><input class="co-total" readonly value="${fmtMoney(c.total)}"></div>`}
     <div class="rm-row" style="visibility:hidden">✕</div>`;
   document.getElementById('costos-container').appendChild(row);
 }
@@ -4692,10 +4816,10 @@ function addCostoStockRow(c){
   row.dataset.tmp = c.salidaId || ('nuevo'+(++costoTmpN));
   row.innerHTML = `
     <div class="field co-tipo-wrap"><div class="co-st-tipo">${row.dataset.tipo}</div></div>
-    <div class="field co-detalle-wrap co-st-det"><input class="co-st-item" placeholder="${tipoItem==='avio'?'Avío':'Tela'}"><input class="co-st-color" placeholder="Color"></div>
-    <div class="field co-cant-wrap"><input class="co-cant" placeholder="Cant." inputmode="decimal" value="${esc(c.cant ? String(c.cant).replace('.',',') : '')}"></div>
-    <div class="field co-valor-wrap"><input class="co-valor" readonly tabindex="-1"></div>
-    <div class="field co-total-wrap"><input class="co-total" readonly tabindex="-1"></div>
+    <div data-l="Detalle" class="field co-detalle-wrap co-st-det"><input class="co-st-item"><input class="co-st-color"></div>
+    <div data-l="Cant." class="field co-cant-wrap"><input class="co-cant" inputmode="decimal" value="${esc(c.cant ? String(c.cant).replace('.',',') : '')}"></div>
+    <div data-l="Unit." class="field co-valor-wrap"><input class="co-valor" readonly tabindex="-1"></div>
+    <div data-l="Total" class="field co-total-wrap"><input class="co-total" readonly tabindex="-1"></div>
     <div class="rm-row">✕</div>`;
   const nota = document.createElement('div'); nota.className = 'co-st-nota'; row._nota = nota;
   cont.appendChild(row); cont.appendChild(nota);
@@ -5325,9 +5449,9 @@ function addEgresoOtro(o){
   const row = document.createElement('div');
   row.className = 'eg-line eg-otro';
   row.innerHTML = `
-    <div class="field eg-det"><input class="eg-detalle" placeholder="Detalle" value="${esc(o.detalle||'')}"></div>
+    <div class="field eg-det"><input class="eg-detalle" value="${esc(o.detalle||'')}"></div>
     <div class="field eg-sg"><select class="eg-signo"><option value="suma">Suma</option><option value="resta">Resta</option></select></div>
-    <div class="field eg-v"><input class="eg-valor" placeholder="Valor $" inputmode="numeric" value="${fmtMoney(o.valor)}"></div>
+    <div class="field eg-v"><input class="eg-valor" inputmode="numeric" value="${fmtMoney(o.valor)}"></div>
     <div class="rm-row">✕</div>`;
   document.getElementById('eg-otros').appendChild(row);
   row.querySelector('.eg-signo').value = o.signo==='resta' ? 'resta' : 'suma';
@@ -5973,7 +6097,7 @@ function addGxMedio(m){
   m = m||{};
   const row = document.createElement('div');
   row.className = 'gx-medio-row';
-  row.innerHTML = `<select class="gx-msel"><option value="">—</option>${GX_MEDIOS.map(x=>`<option>${x}</option>`).join('')}</select><input class="gx-mmonto" inputmode="decimal" placeholder="$"><div class="rm-row" title="Quitar">✕</div>`;
+  row.innerHTML = `<select class="gx-msel"><option value="">—</option>${GX_MEDIOS.map(x=>`<option>${x}</option>`).join('')}</select><input class="gx-mmonto" inputmode="decimal"><div class="rm-row" title="Quitar">✕</div>`;
   const cont = document.getElementById('gx-medios');
   cont.appendChild(row);
   row.querySelector('.gx-msel').value = m.medio||'';
@@ -5993,7 +6117,7 @@ function gxMontoMoneda(){
   const sels = [...document.querySelectorAll('#gx-medios .gx-msel')];
   const usd = sels.length===1 && sels[0].value==='USD';
   const l = document.getElementById('gx-monto-lbl'); if(l) l.textContent = usd ? 'Monto usd' : 'Monto';
-  const m = document.getElementById('gx-monto'); if(m) m.placeholder = usd ? 'usd' : '$';
+  const m = document.getElementById('gx-monto'); if(m) m.placeholder = '';
 }
 // Con más de un medio, el primero se completa solo con lo que falta para llegar al monto total
 function gxMediosRecalc(editada){
@@ -6255,8 +6379,8 @@ fitSheetTables();
     <div class="stm-sub">Tela que al final no se usó para esta clienta (toda o una parte): suma al stock al precio de esta compra y se descuenta de los costos de la clienta.</div>
     <div class="stm-linea" id="sd-linea"></div>
     <div class="stm-row">
-      <div class="stm-f" style="flex:2"><label>Tela</label><input id="sd-item" placeholder="Tela de la lista"></div>
-      <div class="stm-f" style="flex:1"><label>Color</label><input id="sd-color" placeholder="Color"></div>
+      <div class="stm-f" style="flex:2"><label>Tela</label><input id="sd-item"></div>
+      <div class="stm-f" style="flex:1"><label>Color</label><input id="sd-color"></div>
       <div class="stm-f" style="flex:0 0 74px"><label>Pasan</label><input id="sd-cant" inputmode="decimal" style="text-align:right"><small id="sd-max"></small></div>
     </div>
     <div class="stm-save"><button class="btn" onclick="stockDevGuardar()">Pasar y guardar</button></div>
@@ -6278,8 +6402,8 @@ fitSheetTables();
     <div class="stm-sub">Para cargar lo que ya hay en el showroom, o corregir cuando cuentan y no coincide.</div>
     <input type="hidden" id="sa-mov" value="entra">
     <div class="stm-row">
-      <div class="stm-f" style="flex:2"><label>Tela / avío</label><input id="sa-item" placeholder="De la lista"></div>
-      <div class="stm-f" style="flex:1"><label>Color</label><input id="sa-color" placeholder="Color"></div>
+      <div class="stm-f" style="flex:2"><label>Tela / avío</label><input id="sa-item"></div>
+      <div class="stm-f" style="flex:1"><label>Color</label><input id="sa-color"></div>
     </div>
     <div class="stm-row">
       <div class="stm-f" style="flex:0 0 auto"><label>Movimiento</label><div class="stm-words"><span data-mov="entra" onclick="setStockAjusteMov('entra')">Entra</span><span data-mov="sale" onclick="setStockAjusteMov('sale')">Sale</span></div></div>
@@ -6287,7 +6411,7 @@ fitSheetTables();
       <div class="stm-f" style="flex:0 0 110px" id="sa-valor-w"><label>Costo x m / u</label><input id="sa-valor" inputmode="numeric" style="text-align:right"></div>
       <div class="stm-f" style="flex:0 0 130px"><label>Fecha</label><input id="sa-fecha" type="date"></div>
     </div>
-    <div class="stm-f"><label>Nota</label><input id="sa-nota" placeholder="Ej. stock inicial, conteo de diciembre"></div>
+    <div class="stm-f"><label>Nota</label><input id="sa-nota"></div>
     <div class="stm-save"><button class="btn" onclick="stockAjusteGuardar()">Guardar</button></div>
   </div>
 </div>
@@ -6296,7 +6420,7 @@ fitSheetTables();
     <button class="modal-close" onclick="closeModal('modal-stock-item')">✕</button>
     <h2>Tela / avío nuevo</h2>
     <input type="hidden" id="si-tipo" value="tela"><input type="hidden" id="si-unidad" value="m">
-    <div class="stm-f"><label>Nombre</label><input id="si-nombre" placeholder="Ej. Tul bordado" oninput="stockItemPintar()" onkeydown="if(event.key==='Enter'){event.preventDefault();stockItemCrear()}"></div>
+    <div class="stm-f"><label>Nombre</label><input id="si-nombre" oninput="stockItemPintar()" onkeydown="if(event.key==='Enter'){event.preventDefault();stockItemCrear()}"></div>
     <div class="stm-par" id="si-parecidas"></div>
     <div class="stm-row">
       <div class="stm-f"><label>Es</label><div class="stm-words"><span data-tipo="tela" onclick="stockItemSet('si-tipo','tela')">Tela</span><span data-tipo="avio" onclick="stockItemSet('si-tipo','avio')">Avío</span></div></div>
