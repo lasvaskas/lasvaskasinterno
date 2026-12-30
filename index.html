@@ -1017,6 +1017,77 @@ body.role-limited .export-wrap{display:none}
 .stm-par a{color:#8a6d2f;cursor:pointer;border-bottom:1px solid #c9a96a}
 .stm-save{display:flex;justify-content:flex-end;margin-top:4px}
 .stm-save .btn,.stm-save .btn:hover{background:none;color:#3a352c;padding:6px 0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;border-radius:0;border-bottom:1.5px solid #b8954f;width:auto;margin:0}
+/* ===== Panel de carga de Telas/Arreglos (dic 2026, ideas elegidas por Fede): tarjeta con títulos arriba, pastillitas Para/Es,
+   tarjetitas con borde de color (dorado clienta, verde showroom), Quitar línea / Listo. Igual en compu y celular. ===== */
+#modal-egreso #eg-lineas .eg-line:not(.abierta){border:1px solid #efe6d4;border-left:4px solid #c9a96a;border-radius:12px;margin:8px 0;background:#fff}
+#modal-egreso #eg-lineas .eg-line.dest-sr:not(.abierta){border-left-color:#8fb07f}
+#modal-egreso #eg-lineas .eg-res{display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;grid-template-columns:none}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-res{display:none}
+#modal-egreso #eg-lineas .r-d{flex:1;min-width:0;display:flex;flex-direction:column}
+#modal-egreso #eg-lineas .r-d b{font-size:14.5px;font-weight:600;color:#3a352c}
+#modal-egreso #eg-lineas .r-d>span{font-size:12px;color:#958c7d;margin-top:1px}
+#modal-egreso #eg-lineas .r-cod{font-weight:600;color:#8a6d2f;font-size:12px}
+#modal-egreso #eg-lineas .r-sr{color:#4f7341}
+#modal-egreso #eg-lineas .r-tag{font-style:normal;display:inline-block;font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;padding:1px 7px;border-radius:9px;margin-right:6px;vertical-align:1px}
+#modal-egreso #eg-lineas .r-tag.tn{background:#e6ecf4;color:#3f5f86}
+#modal-egreso #eg-lineas .r-tag.ta{background:#f1e6f1;color:#7a4a7a}
+#modal-egreso #eg-lineas .r-t{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+#modal-egreso #eg-lineas .r-st{font-size:14.5px;color:#3a352c}
+#modal-egreso #eg-lineas .r-q{display:block;font-size:11.5px;color:#a39a8a;white-space:nowrap}
+#modal-egreso #eg-lineas .eg-line.abierta{display:grid;grid-template-columns:84px minmax(0,1fr) minmax(0,1fr) 64px minmax(0,1fr) minmax(0,1fr);gap:10px 14px;align-items:end;padding:14px 16px 12px;border:1px solid #d9c39a;border-radius:14px;margin:8px 0;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.05)}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-head,#modal-egreso #eg-lineas .eg-line.abierta .eg-body{display:contents}
+#modal-egreso #eg-lineas .eg-line.abierta .field{display:flex;flex-direction:column;min-width:0;margin:0;flex:none;order:0}
+#modal-egreso #eg-lineas .eg-line.abierta label{display:block!important;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#a39a8a;margin:0 0 2px;font-weight:500}
+#modal-egreso #eg-lineas .eg-line.abierta input,#modal-egreso #eg-lineas .eg-line.abierta select{height:30px;font-size:14px;border-bottom:1px solid #ddd5c4}
+#modal-egreso #eg-lineas .eg-line.abierta input:focus{border-bottom-color:#a8823f;outline:none}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-sub,#modal-egreso #eg-lineas .eg-line.abierta .rm-row{display:none!important}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-cod{grid-area:co}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-cli{grid-area:cl}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-pren{grid-area:pr}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-tela{grid-area:te}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-col{grid-area:cr}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-det{grid-area:de}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-c{grid-area:ca}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-v{grid-area:vu}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-t{grid-area:to}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-dest{grid-area:pa}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-tp{grid-area:es}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-stat{grid-area:st;margin:0}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-stat:empty{display:none}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-foot{grid-area:ft;display:flex;justify-content:space-between;margin-top:4px;font-size:13px}
+#modal-egreso #eg-lineas .eg-line:not(.abierta) .eg-foot{display:none}
+#modal-egreso .eg-quitar{color:#b3261e;cursor:pointer}
+#modal-egreso .eg-listo{color:#8a6d2f;font-weight:600;cursor:pointer}
+/* plantillas: Compra telas sin stock (detalle libre) / con stock (Para + tela y color) / Rufina (Para + Es + detalle); Showroom sin código ni clienta */
+#modal-egreso #eg-lineas .eg-line.abierta{grid-template-areas:"co cl cl pr pr pr" "de de de ca vu to" "st st st st st st" "ft ft ft ft ft ft"}
+#modal-egreso #eg-lineas .eg-line.abierta.modo-tela{grid-template-areas:"pa pa pa pa pa pa" "co cl cl pr pr pr" "te te cr ca vu to" "st st st st st st" "ft ft ft ft ft ft"}
+#modal-egreso #eg-lineas .eg-line.abierta.modo-tela.dest-sr{grid-template-areas:"pa pa pa pa pa pa" "te te cr ca vu to" "st st st st st st" "ft ft ft ft ft ft"}
+#modal-egreso #eg-lineas .eg-line.abierta.modo-ruf{grid-template-areas:"pa pa pa es es es" "co cl cl pr pr pr" "de de de ca vu to" "st st st st st st" "ft ft ft ft ft ft"}
+#modal-egreso #eg-lineas .eg-line.abierta.modo-ruf.dest-sr{grid-template-areas:"pa pa pa es es es" "de de de ca vu to" "st st st st st st" "ft ft ft ft ft ft"}
+#modal-egreso #eg-lineas .eg-line .eg-dest{display:none!important}
+#modal-egreso #eg-lineas .eg-line.modo-tela .eg-det{display:none!important}
+#modal-egreso #eg-lineas .eg-line.abierta.con-dest .eg-dest{display:flex!important}
+#modal-egreso #eg-lineas .eg-line:not(.modo-ruf) .eg-tp{display:none!important}
+#modal-egreso #eg-lineas .eg-line.abierta.modo-ruf .eg-tp{display:flex!important}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-dest,#modal-egreso #eg-lineas .eg-line.abierta .eg-tp{flex-direction:row;align-items:center;gap:10px}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-dest label,#modal-egreso #eg-lineas .eg-line.abierta .eg-tp label{margin:0;width:34px;flex:none}
+#modal-egreso #eg-lineas .eg-pills{display:flex;gap:6px;flex-wrap:wrap;height:auto;width:auto;background:none;border:none;padding:0}
+#modal-egreso #eg-lineas .eg-pills::before{display:none}
+#modal-egreso #eg-lineas .eg-pills span{flex:none;display:inline-block;font-size:12.5px;font-weight:500;line-height:1.2;padding:4px 11px;border-radius:14px;border:1px solid #e1d6c0;color:#8a8070;cursor:pointer;min-width:0;text-align:center}
+#modal-egreso #eg-lineas .eg-pills span.on,#modal-egreso #eg-lineas .eg-sw.n span:first-child,#modal-egreso #eg-lineas .eg-sw.a span:last-child{background:#3a352c;border-color:#3a352c;color:#fff}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-tipo{display:none}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-cod .eg-codigo{font-weight:700;color:#8a6d2f}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-pren select,#modal-egreso #eg-lineas .eg-line.abierta .eg-pren input{border-bottom:1px solid #ddd5c4;color:#3a352c;cursor:pointer}
+#modal-egreso #eg-lineas .eg-line.abierta .eg-clienta[readonly]{border-bottom:1px solid #ddd5c4}
+@media (max-width:620px){
+  #modal-egreso #eg-lineas .eg-line.abierta{grid-template-columns:72px minmax(0,1fr) minmax(0,1fr);gap:10px 12px;padding:12px 14px 10px}
+  #modal-egreso #eg-lineas .eg-line.abierta{grid-template-areas:"co cl cl" "pr pr pr" "de de de" "ca vu to" "st st st" "ft ft ft"}
+  #modal-egreso #eg-lineas .eg-line.abierta.modo-tela{grid-template-areas:"pa pa pa" "co cl cl" "pr pr pr" "te te cr" "ca vu to" "st st st" "ft ft ft"}
+  #modal-egreso #eg-lineas .eg-line.abierta.modo-tela.dest-sr{grid-template-areas:"pa pa pa" "te te cr" "ca vu to" "st st st" "ft ft ft"}
+  #modal-egreso #eg-lineas .eg-line.abierta.modo-ruf{grid-template-areas:"pa pa pa" "es es es" "co cl cl" "pr pr pr" "de de de" "ca vu to" "st st st" "ft ft ft"}
+  #modal-egreso #eg-lineas .eg-line.abierta.modo-ruf.dest-sr{grid-template-areas:"pa pa pa" "es es es" "de de de" "ca vu to" "st st st" "ft ft ft"}
+  #modal-egreso #eg-lineas .eg-line.abierta input,#modal-egreso #eg-lineas .eg-line.abierta select{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -1412,7 +1483,7 @@ body.role-limited .export-wrap{display:none}
     <div id="eg-stock-aviso" class="hidden"></div>
     <div id="eg-lineas"></div>
     <div id="eg-otros"></div>
-    <div class="eg-links"><button type="button" class="eg-link" onclick="egNuevaLinea()">+ Agregar línea</button><span class="eg-dot">·</span><button type="button" class="eg-link" onclick="addEgresoOtro().querySelector('.eg-detalle').focus()">+ Agregar otros</button></div>
+    <div class="eg-links"><button type="button" class="eg-link" onclick="egNuevaLinea()" id="eg-link-linea">+ Agregar otra tela</button><span class="eg-dot">·</span><button type="button" class="eg-link" onclick="addEgresoOtro().querySelector('.eg-detalle').focus()">+ Descuento / otros</button></div>
     <div class="eg-pago-row" id="eg-pago-row">
       <div class="field"><label>Fecha de pago</label><input type="date" id="eg-fechapago"></div>
       <div class="field" id="eg-medio-wrap"><label>Medio</label><select id="eg-medio"><option value="">—</option><option>Efectivo</option><option>USD</option><option>MP</option><option>Banco</option><option>Tarjeta</option></select></div>
@@ -4488,14 +4559,18 @@ function stockItemCrear(){
 
 /* ---- Telas/Arreglos: cada línea de telas es para una clienta o para el showroom; tela y color salen de la lista ---- */
 function egStockUI(row){
-  const telas = stockActivo() && row.querySelector('.eg-tipo').value==='Telas';
+  const tipo = row.querySelector('.eg-tipo').value, ruf = /^Rufina/.test(tipo);
+  const telas = stockActivo() && tipo==='Telas';
   row.classList.toggle('modo-tela', telas);
-  const d = telas ? (row.dataset.dest||'clienta') : 'clienta';
+  row.classList.toggle('modo-ruf', ruf);
+  row.classList.toggle('con-dest', telas || ruf);
+  row.querySelector('.eg-c label').textContent = tipo==='Telas' ? 'Metros' : 'Cant.';
+  row.querySelector('.eg-v label').textContent = tipo==='Telas' ? '$ x metro' : '$ x unidad';
+  const d = (telas || ruf) && row.dataset.dest==='showroom' ? 'showroom' : 'clienta';
   row.classList.toggle('dest-sr', d==='showroom');
   row.classList.toggle('dest-otro', d==='otro');
   row.querySelector('.eg-dest-sel').value = d;
-  row.querySelector('.eg-dest-btn span').textContent = EG_DEST_TXT[d];
-  row.querySelector('.eg-clienta').placeholder = d==='otro' ? 'Para qué (ej. Emprendefest)' : 'Clienta';
+  row.querySelectorAll('.eg-dest-p span').forEach(sp=>sp.classList.toggle('on', sp.dataset.d===d));
   egSyncDetalle(row);
 }
 function egSyncDetalle(row){
@@ -4523,7 +4598,7 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') egDestCerrar(); }
 window.addEventListener('scroll', e=>{ if(egDestDrop && !(e.target && e.target.closest && e.target.closest('.dd-dest'))) egDestCerrar(); }, true);
 // Clienta / Showroom / Otro: al pasar a Showroom u Otro la línea sale de la venta de la clienta (se borra el código)
 function egSetDest(row, d){
-  if(row.dataset.dest===d) return;
+  if((row.dataset.dest||'clienta')===d) return;
   const antes = row.dataset.dest||'clienta';
   row.dataset.dest = d;
   const cod = row.querySelector('.eg-codigo'), cli = row.querySelector('.eg-clienta');
@@ -4533,7 +4608,7 @@ function egSetDest(row, d){
   else if(d==='clienta' && (antes==='showroom' || antes==='otro')) cli.value = '';
   row._dev = {cant:0, fecha:''};
   egStockUI(row);
-  setTimeout(()=>{ const f = row.querySelector(d==='clienta' ? '.eg-codigo' : (d==='otro' ? '.eg-clienta' : '.eg-item')); if(f && f.offsetParent) f.focus(); }, 0);
+  setTimeout(()=>{ const f = row.querySelector(d==='clienta' ? '.eg-codigo' : (row.classList.contains('modo-tela') ? '.eg-item' : '.eg-detalle')); if(f && f.offsetParent) f.focus(); }, 0);
 }
 function egDevPintar(row){
   const w = row.querySelector('.eg-devw'); if(!w) return; // (ya no se usa: se pasa con el desplegable Clienta/Showroom/Otro)
@@ -5312,6 +5387,7 @@ function setEgModo(m){
   document.getElementById('eg-modo').value = m;
   document.getElementById('eg-modo-telas').classList.toggle('sel-modo', m==='telas');
   document.getElementById('eg-modo-rufina').classList.toggle('sel-modo', m==='rufina');
+  document.getElementById('eg-link-linea').textContent = m==='rufina' ? '+ Agregar otra prenda' : '+ Agregar otra tela';
   document.querySelectorAll('#eg-lineas .eg-line').forEach(r=>{ egAplicarTipo(r,false); egCantRufina(r); });
 }
 // En Rufina la cantidad viene precargada en 1 (casi nunca es otra); en Compra telas queda vacía para completar
@@ -5368,26 +5444,29 @@ function addEgresoLinea(l){
   row.innerHTML = `
     <div class="eg-res" title="Tocá para editar"></div>
     <div class="eg-head">
-      <div class="field eg-dest"><select class="eg-dest-sel hidden" tabindex="-1"><option value="clienta">Clienta</option><option value="showroom">Showroom</option><option value="otro">Otro</option></select><button type="button" class="eg-dest-btn" title="Para quién es esta línea"><span>Clienta</span><i></i></button></div>
-      <div class="field eg-cod"><input class="eg-codigo" placeholder="Cód." inputmode="numeric" value="${esc(l.codigo||'')}"></div>
-      <div class="field eg-cli"><input class="eg-clienta" placeholder="Clienta" value="${esc(l.clienta||'')}"></div>
-      <div class="field eg-pren"><select class="eg-prenda-sel hidden"></select><input class="eg-prenda-txt" placeholder="Prenda" readonly tabindex="-1" value="${esc(l.prenda||'')}"></div>
+      <div class="field eg-dest"><label>Para</label><select class="eg-dest-sel hidden" tabindex="-1"><option value="clienta">Clienta</option><option value="showroom">Showroom</option></select><div class="eg-pills eg-dest-p"><span data-d="clienta">Clienta</span><span data-d="showroom">Showroom</span></div></div>
+      <div class="field eg-cod"><label>Código</label><input class="eg-codigo" inputmode="numeric" value="${esc(l.codigo||'')}"></div>
+      <div class="field eg-cli"><label>Clienta</label><input class="eg-clienta" value="${esc(l.clienta||'')}"></div>
+      <div class="field eg-pren"><label>Prenda</label><select class="eg-prenda-sel hidden"></select><input class="eg-prenda-txt" readonly tabindex="-1" value="${esc(l.prenda||'')}"></div>
       <div class="eg-sub" title="Total de la línea"><b>$0</b></div>
       <div class="rm-row" title="Quitar">✕</div>
     </div>
     <div class="eg-body">
-      <div class="field eg-tela"><label>Tela</label><input class="eg-item" placeholder="Tela / avío"></div>
-      <div class="field eg-col"><label>Color</label><input class="eg-color" placeholder="Color"></div>
-      <div class="field eg-det"><label>Detalle</label><input class="eg-detalle" placeholder="Detalle" value="${esc(l.detalle||'')}"></div>
-      <div class="field eg-tp"><label>Tipo</label><select class="eg-tipo"></select><div class="eg-sw n" title="N = Nuevo · A = Arreglo"><span title="Nuevo">N</span><span title="Arreglo">A</span></div></div>
-      <div class="field eg-c"><label>Cant.</label><input class="eg-cant" placeholder="Cant." inputmode="decimal" value="${esc(String(l.cant==null?'':l.cant).replace('.',','))}"></div>
-      <div class="field eg-v"><label>Unitario</label><input class="eg-valor" placeholder="Unit. $" inputmode="numeric" value="${l.valor===0 ? '0' : fmtMoney(l.valor)}"></div>
-      <div class="field eg-t"><label>Total</label><input class="eg-total" placeholder="Total $" inputmode="numeric" value="${l.total!=null && l.total!=='' ? (Number(l.total)===0 ? '0' : fmtMoney(l.total)) : (l.valor!=null && l.valor!=='' && l.cant ? (egLineaSubtotal(l)===0 ? '0' : fmtMoney(egLineaSubtotal(l))) : '')}"></div>
+      <div class="field eg-tela"><label>Tela</label><input class="eg-item"></div>
+      <div class="field eg-col"><label>Color</label><input class="eg-color"></div>
+      <div class="field eg-det"><label>Detalle</label><input class="eg-detalle" value="${esc(l.detalle||'')}"></div>
+      <div class="field eg-tp"><label>Es</label><select class="eg-tipo"></select><div class="eg-sw eg-pills n"><span>Prenda nueva</span><span>Arreglo</span></div></div>
+      <div class="field eg-c"><label>Cant.</label><input class="eg-cant" inputmode="decimal" value="${esc(String(l.cant==null?'':l.cant).replace('.',','))}"></div>
+      <div class="field eg-v"><label>Unitario</label><input class="eg-valor" inputmode="numeric" value="${l.valor===0 ? '0' : fmtMoney(l.valor)}"></div>
+      <div class="field eg-t"><label>Total</label><input class="eg-total" inputmode="numeric" value="${l.total!=null && l.total!=='' ? (Number(l.total)===0 ? '0' : fmtMoney(l.total)) : (l.valor!=null && l.valor!=='' && l.cant ? (egLineaSubtotal(l)===0 ? '0' : fmtMoney(egLineaSubtotal(l))) : '')}"></div>
     </div>
-    <div class="eg-stat"></div>`;
+    <div class="eg-stat"></div>
+    <div class="eg-foot"><a class="eg-quitar">Quitar línea</a><a class="eg-listo">Listo ✓</a></div>`;
   document.getElementById('eg-lineas').appendChild(row);
+  row.querySelector('.eg-quitar').addEventListener('click', ()=>row.querySelector('.rm-row').click());
+  row.querySelector('.eg-listo').addEventListener('click', ()=>egListo(row));
   // stock del showroom: para clienta o para showroom; tela y color de la lista; lo que se pasó a showroom
-  row.dataset.dest = (l.destino==='showroom' || l.destino==='otro') ? l.destino : 'clienta';
+  row.dataset.dest = l.destino==='showroom' ? 'showroom' : 'clienta';
   row.querySelector('.eg-dest-sel').value = row.dataset.dest;
   row._stockOrig = {}; ['itemId','color','destino','devuelto','devueltoFecha'].forEach(k=>{ if(l[k]!=null && l[k]!=='') row._stockOrig[k] = l[k]; });
   row._dev = {cant:numDec(l.devuelto)||0, fecha:l.devueltoFecha||''};
@@ -5397,7 +5476,7 @@ function addEgresoLinea(l){
     pickerItem(ii, ''); pickerColor(ic);
     [ii, ic].forEach(el=>el.addEventListener('pick', ()=>egSyncDetalle(row)));
     row.querySelector('.eg-dest-sel').addEventListener('change', e=>egSetDest(row, e.target.value));
-    row.querySelector('.eg-dest-btn').addEventListener('click', e=>{ e.preventDefault(); egDestMenu(row); }); }
+    row.querySelectorAll('.eg-dest-p span').forEach(sp=>sp.addEventListener('click', ()=>egSetDest(row, sp.dataset.d))); }
   row.querySelector('.eg-res').addEventListener('click', ()=>{ egAbrir(row); const d=row.querySelector(row.classList.contains('modo-tela') ? '.eg-item' : '.eg-detalle'); d.focus(); });
   const tipo = row.querySelector('.eg-tipo');
   tipo.innerHTML = egTipoOptions(egModo());
@@ -5441,6 +5520,11 @@ function egAbrir(row){
   row.classList.add('abierta');
   recalcEgresoTotal();
 }
+function egListo(row){
+  if(egLineaVaciaTotal(row) && document.querySelectorAll('#eg-lineas .eg-line').length>1) row.remove();
+  else { row.classList.remove('abierta'); egResumen(row); }
+  recalcEgresoTotal();
+}
 function egPrendaTexto(row){
   const sel = row.querySelector('.eg-prenda-sel');
   if(!sel.classList.contains('hidden')) return sel.selectedOptions[0] ? sel.selectedOptions[0].textContent.replace(/ \(arreglo\)$/,'') : '';
@@ -5452,13 +5536,12 @@ function egResumen(row){
   const cod = v('.eg-codigo'), det = v('.eg-detalle'), cli = v('.eg-clienta'), pren = egPrendaTexto(row);
   const tipo = row.querySelector('.eg-tipo').value;
   const tipoTxt = tipo==='Rufina arreglos' ? 'Arreglo' : (tipo==='Rufina nuevo' ? 'Nuevo' : '');
-  const destOtro = row.classList.contains('dest-otro');
-  const info = [destOtro ? 'Otro' : '', cli? '<span class="r-cli">'+esc(cli)+'</span>' : '', esc(pren||''), esc(tipoTxt)].filter(Boolean).join(' · ');
+  const sr = row.classList.contains('dest-sr');
+  const tag = tipoTxt ? `<i class="r-tag ${tipoTxt==='Arreglo'?'ta':'tn'}">${tipoTxt}</i>` : '';
+  const info = sr ? '<span class="r-sr">Showroom</span>' : [cod ? `<span class="r-cod">${esc(cod)}</span>` : '', cli? '<span class="r-cli">'+esc(cli)+'</span>' : '', esc(pren||'')].filter(Boolean).join(' · ');
   const err = row.querySelector('.eg-stat').classList.contains('err');
-  res.innerHTML = `<span class="r-cod">${esc(cod||'—')}</span>
-    <span class="r-d"><b>${esc(det || '(sin detalle)')}</b><span>${err? '<i class="r-err">'+esc(row.querySelector('.eg-stat').textContent)+'</i>' : info}</span></span>
-    <span class="r-q">${esc(v('.eg-cant')||'0')} × ${esc(v('.eg-valor') ? '$'+v('.eg-valor') : '$0')}</span>
-    <b class="r-st">${esc(row.querySelector('.eg-sub b').textContent)}</b><span class="r-chev">›</span>`;
+  res.innerHTML = `<span class="r-d"><b>${esc(det || '(sin detalle)')}</b><span>${err? '<i class="r-err">'+esc(row.querySelector('.eg-stat').textContent)+'</i>' : tag+info}</span></span>
+    <span class="r-t"><b class="r-st">${esc(row.querySelector('.eg-sub b').textContent)}</b><span class="r-q">${esc(v('.eg-cant')||'0')} × ${esc(v('.eg-valor') ? '$'+v('.eg-valor') : '$0')}</span></span>`;
 }
 // "+ Agregar línea" y Enter en Valor: la línea actual pasa a resumen y se abre una nueva con el cursor en el código
 function egNuevaLinea(){
@@ -5586,6 +5669,7 @@ async function saveEgreso(){
       const lin = {codigo, clienta, prenda, proveedor, detalle, cant, valor};
       if(r.dataset.ultimo==='total' && totalTxt) lin.total = num(totalTxt); // cargado por total: se guarda exacto
       if(ventaId){ lin.ventaId = ventaId; lin.clienteId = clienteId; lin.prendaIdx = parseInt(sel.value,10); }
+      if(proveedor!=='Telas' && r.dataset.dest==='showroom'){ lin.destino = 'showroom'; lin.codigo = ''; lin.clienta = 'Showroom'; lin.prenda = ''; delete lin.ventaId; delete lin.clienteId; delete lin.prendaIdx; }
       if(proveedor==='Telas' && !stockActivo()) Object.assign(lin, r._stockOrig||{}); // sin stock activo: lo que ya tenía la línea queda igual
       if(proveedor==='Telas' && stockActivo()){
         const st = egStockLinea(r);
