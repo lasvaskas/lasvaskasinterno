@@ -988,7 +988,7 @@ with sync_playwright() as p:
     ok('Egreso: sin concepto no deja guardar', any('Elegí un concepto' in e for e in errs[n:]))
     # Concepto escrito con desplegable que filtra
     pg.click('#gx-concepto'); wait(80)
-    ok('Concepto: al tocar muestra todas las opciones', ev("document.querySelectorAll('#gx-sug .gx-sug-it').length")==3)
+    ok('Concepto: al tocar no se abre la lista', ev("document.getElementById('gx-sug').classList.contains('hidden')"))
     pg.keyboard.type('eden'); wait(80)
     ok('Concepto: al escribir se filtran las opciones', ev("[...document.querySelectorAll('#gx-sug .gx-sug-it')].map(e=>e.textContent)")==['Edenor'])
     pg.keyboard.press('Enter'); wait(80)

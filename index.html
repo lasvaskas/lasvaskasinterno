@@ -4575,6 +4575,7 @@ function pkCerrar(){ if(pkDrop) pkDrop.classList.add('hidden'); pkInput = null; 
 function pkPintar(){
   const input = pkInput; if(!input) return;
   const cfg = input._pk, t = normalize(input.value).trim(), todas = cfg.opciones();
+  if(!t){ pkCerrar(); return; } // la lista nunca se abre entera: aparecen las coincidencias al escribir (pedido de Fede, 30/12)
   pkOps = todas.filter(o=>!t || normalize(o.label).includes(t)).slice(0,8);
   const exacta = todas.some(o=>normalize(o.label).trim()===t);
   const html = pkOps.map((o,i)=>`<div class="pk-op${i===pkIx?' hl':''}" data-i="${i}">${esc(o.label)}${o.sub?`<small>${esc(o.sub)}</small>`:''}</div>`);
@@ -4601,7 +4602,6 @@ function pickerInit(input, cfg){
   }
   input._pk = cfg;
   input.setAttribute('autocomplete','off');
-  input.addEventListener('focus', ()=>{ pkInput = input; pkIx = 0; pkPintar(); });
   input.addEventListener('input', ()=>{
     // si lo escrito coincide exacto con una opción, queda elegida; si no, se borra la elección
     const t = normalize(input.value).trim(), o = cfg.opciones().find(o=>normalize(o.label).trim()===t);
@@ -6057,7 +6057,8 @@ function gxConcCanon(v){ const n = normalize(v||'').trim(); return gxListaConc.f
 function gxSugRender(){
   const inp = document.getElementById('gx-concepto'), box = document.getElementById('gx-sug');
   const q = normalize(inp.value||'').trim();
-  const items = gxListaConc.filter(c=>!q || normalize(c).includes(q));
+  if(!q){ box.classList.add('hidden'); box.innerHTML = ''; return; } // solo coincidencias, al escribir
+  const items = gxListaConc.filter(c=>normalize(c).includes(q));
   const act = Math.min(Math.max(+box.dataset.act||0,0), Math.max(items.length-1,0));
   box.dataset.act = act;
   box.innerHTML = items.length ? items.map((c,i)=>`<div class="gx-sug-it${i===act?' act':''}" data-v="${esc(c)}">${esc(c)}</div>`).join('') : '<div class="gx-sug-no">Sin coincidencias. Agregalo con "+ Conceptos".</div>';
@@ -6070,7 +6071,6 @@ function gxSugElegir(v){
 function gxSugInit(){
   const inp = document.getElementById('gx-concepto'), box = document.getElementById('gx-sug');
   if(inp._sug) return; inp._sug = true;
-  inp.addEventListener('focus', ()=>{ box.dataset.act = 0; gxSugRender(); });
   inp.addEventListener('input', ()=>{ box.dataset.act = 0; gxSugRender(); gxConceptoCambio(); });
   inp.addEventListener('keydown', e=>{
     const its = [...box.querySelectorAll('.gx-sug-it')];
