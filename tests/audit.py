@@ -826,7 +826,7 @@ with sync_playwright() as p:
         K.type('0902'); K.press('Enter'); wait(500); K.press('Tab'); K.type('tela 2'); wait(50); K.press('Enter'); K.press('Enter'); K.type('2'); K.press('Enter'); K.type('1000'); K.press('Enter'); wait(150)
         ok('Segunda línea: también queda como resumen y se abre la tercera', rowsN()==3 and abiertas()==[False,False,True] and txt('#eg-total')=='$5.000')
         ev("document.querySelector('#eg-lineas .eg-line .eg-res').click()"); wait(80)
-        ok('Tocar un resumen lo abre y descarta la línea nueva vacía', rowsN()==2 and abiertas()==[True,False] and act()=='eg-item')
+        ok('Tocar un resumen lo abre y descarta la línea nueva vacía', rowsN()==2 and abiertas()==[True,False] and act()!='eg-item' and not ev("!!document.querySelector('.pk-drop:not(.hidden)')"))
         ev("saveEgreso()"); wait(400)
         g=ev("Object.entries(window.__store).filter(([k,v])=>k.startsWith('egresos/')&&v.lineas.some(l=>l.detalle==='seda')).map(([k,v])=>v)[0]")
         ok('Teclado: se guardó la compra de telas (2 líneas, Telas, total 5.000)', g and len(g['lineas'])==2 and g['lineas'][0]['detalle']=='seda' and g['lineas'][1]['detalle']=='tela 2' and g['lineas'][0]['proveedor']=='Telas' and g['lineas'][0]['cant']==1.5 and g['total']==5000 and g['lineas'][0]['ventaId']=='ev2')

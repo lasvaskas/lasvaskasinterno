@@ -722,7 +722,7 @@ body.role-admin .doctype-btns button.pago{display:block}
 }
 /* prendas: líneas, moneda como palabra */
 #modal-doc .prod-head{margin-top:6px}
-#modal-doc .prod-row{border-bottom:none;padding-bottom:2px;margin-bottom:6px}
+#modal-doc .prod-row{align-items:end;border-bottom:none;padding-bottom:2px;margin-bottom:6px}
 #modal-doc .prod-row input,#modal-doc .prod-row select,#modal-doc .prod-row textarea{height:32px;min-height:32px;padding:6px 4px}
 #modal-doc .prod-row .c-mon select{background:transparent;border:none;border-bottom:1px solid #ddd5c4;color:#8f6c2a}
 #modal-doc .prod-row input[readonly]{border-bottom-color:transparent}
@@ -2451,7 +2451,7 @@ function addPVDivider(preset){
   refrescarMetodosVenta();
 }
 // El detalle es una sola línea y solo crece (a 2 o más líneas) si el texto no entra; Enter no agrega saltos de línea.
-function autoGrow(el){ el.style.height='auto'; el.style.height = Math.max(36, el.scrollHeight)+'px'; }
+function autoGrow(el){ el.style.height='auto'; el.style.height = Math.max(parseFloat(getComputedStyle(el).minHeight)||36, el.scrollHeight)+'px'; }
 function attachDescInput(row){
   const t = row.querySelector('textarea');
   if(!t) return;
@@ -4732,7 +4732,8 @@ function egSetDest(row, d){
   else if(d==='clienta' && (antes==='showroom' || antes==='otro')) cli.value = '';
   row._dev = {cant:0, fecha:''};
   egStockUI(row);
-  setTimeout(()=>{ const f = row.querySelector(d==='clienta' ? '.eg-codigo' : (row.classList.contains('modo-tela') ? '.eg-item' : '.eg-detalle')); if(f && f.offsetParent) f.focus(); }, 0);
+  // Showroom no salta a ningún casillero: la lista de telas se abre recién al tocar Tela (pedido de Fede, 30/12)
+  if(d==='clienta') setTimeout(()=>{ const f = row.querySelector('.eg-codigo'); if(f && f.offsetParent) f.focus(); }, 0);
 }
 function egDevPintar(row){
   const w = row.querySelector('.eg-devw'); if(!w) return; // (ya no se usa: se pasa con el desplegable Clienta/Showroom/Otro)
@@ -5601,7 +5602,7 @@ function addEgresoLinea(l){
     [ii, ic].forEach(el=>el.addEventListener('pick', ()=>egSyncDetalle(row)));
     row.querySelector('.eg-dest-sel').addEventListener('change', e=>egSetDest(row, e.target.value));
     row.querySelectorAll('.eg-dest-p span').forEach(sp=>sp.addEventListener('click', ()=>egSetDest(row, sp.dataset.d))); }
-  row.querySelector('.eg-res').addEventListener('click', ()=>{ egAbrir(row); const d=row.querySelector(row.classList.contains('modo-tela') ? '.eg-item' : '.eg-detalle'); d.focus(); });
+  row.querySelector('.eg-res').addEventListener('click', ()=>{ egAbrir(row); if(!row.classList.contains('modo-tela')) row.querySelector('.eg-detalle').focus(); });
   const tipo = row.querySelector('.eg-tipo');
   tipo.innerHTML = egTipoOptions(egModo());
   tipo.value = provNorm(l.proveedor) || (egModo()==='telas' ? 'Telas' : 'Rufina nuevo');
